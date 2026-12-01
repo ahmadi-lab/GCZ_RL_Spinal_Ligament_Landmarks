@@ -25,8 +25,10 @@ Outputs (outputs/)
     figure_P2_1_per_ligament.png/pdf per-ligament MAE
     predictions_*.csv, models/, fold_details.json, run_log_part2.txt
 
-Usage:  python run_part2.py            (GCZ geometry and SLD output from checkpoints)
-        python run_part2.py --fresh    (recompute them as well, about 25 min extra)
+Usage:  python run_part2.py            (GCZ geometry and SLD output from checkpoints; SLD run in 3D Slicer with SlicerVMTK)
+        python run_part2.py --fresh    (recompute the GCZ geometry as well, about 25 min extra; the 3D Slicer SLD output is
+                                        produced by external/sld_slicer/sld_slicer_run.py and paper/sld_slicer_checkpoint.py)
+        python run_part2.py --sld substitute [--fresh]   (the earlier SLD run outside Slicer with the VMTK substitute)
 """
 from __future__ import annotations
 
@@ -171,7 +173,15 @@ def run_fold(test_subject, fresh):
     return geo["test_gcz"], pred, info, grid
 
 
-def run_sld(fresh):
+def run_sld(fresh, source="slicer_vmtk"):
+    """SLD output. 'slicer_vmtk' (default): the released SLD run inside 3D Slicer with SlicerVMTK, its intended environment
+    (checkpoint written by paper/sld_slicer_checkpoint.py from external/sld_slicer/sld_slicer_run.py; it cannot be recomputed
+    from here, because it needs 3D Slicer). 'substitute': the earlier run outside Slicer with the cross-section approximation of
+    the VMTK centerline (code/ligament/sld_official.py; recomputed with --fresh)."""
+    if source == "slicer_vmtk":
+        ck = CKPT / "sld_slicer_vmtk.pkl"
+        log("SLD output read from the 3D Slicer + SlicerVMTK checkpoint")
+        return pickle.loads(ck.read_bytes()), "checkpoint (3D Slicer + SlicerVMTK)"
     ck = CKPT / "sld_official_medial.pkl"
     if ck.exists() and not fresh:
         log("SLD output read from checkpoint (use --fresh to recompute)")
@@ -217,6 +227,8 @@ def figure(per_lig):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--sld", choices=["slicer_vmtk", "substitute"], default="slicer_vmtk",
+                    help="SLD output: 3D Slicer + SlicerVMTK (default) or the earlier run with the VMTK substitute")
     args = ap.parse_args()
     for d in (OUT, CKPT, OUT / "models"):
         d.mkdir(exist_ok=True)
@@ -228,7 +240,7 @@ def main():
         pred_rl.update(r)
         folds.append(info)
         grids.append(grid)
-    sld, sld_state = run_sld(args.fresh)
+    sld, sld_state = run_sld(args.fresh, args.sld)
 
     # ---------- evaluation (the only place where held-out annotations are read)
     all_keys = keys_of(COHORT)

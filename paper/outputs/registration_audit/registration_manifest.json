@@ -1,0 +1,17 @@
+{
+ "atlas_ties_by_offset.csv": "75da997f99981a744fce49f5a76b42f8d8f5dad9a3d02eef0e40f5a50a50c089",
+ "atlas_ties_summary.csv": "0ce40b7a5997fef1d657e7e2fa7b2b86f575e89071feeb3c2a1c45c12752add9",
+ "environment_lock.json": "0f9eeb6385f4de56609f960d37f16c99de7381b24255f6c9313576c442b9be90",
+ "perturbation_sensitivity.csv": "8e4c3cbc4cfda1c08d21a0cac9aa3e8b7d3e39dce25d5bda0d9a740f541cfd49",
+ "perturbation_summary.csv": "890d555a9c90e8ffbf9efb612b64463737fd21f3a00745c786921eac0dab19ee",
+ "registration_log.csv": "359f2b3a3d50c5b7c0b9a62ab22e093120832f4d4624852aa230486741d7d262",
+ "registration_log.json": "80c1fc77ff57eab505a161835c14123c1a87f958de113d55f6b54dd9ff452566",
+ "registration_log_summary.json": "357fdb413c32275d06b7b10f754d97fb064f10a76b0f74e5a82249b8362d3caf",
+ "repeat_comparison.json": "fe04d77e87595c6c598c899d877080ac17ff30cb40e9bdc5f593223848b80e3f",
+ "requirements_lock.txt": "3c6705059ccf4da9f34ad762e29dd9d6162efb6569e8194fc9c569c6b0ac3860",
+ "transforms_recomputed_offset0.npz": "5741ce4dd552a51d3235464b719c9fe5f2d69306a2fd3cf5a304cdb97bab058e",
+ "checkpoints/fold_held_S01_gcz.pkl": "7df06e7f3cc7fb4e2deb13068c37ee69df010c9161b48b583f2cbf445407367f",
+ "checkpoints/fold_held_S02_gcz.pkl": "4f7141b85995efff03d51c22e2c221e031244c04c4e98cf633deeeeaa757baa0",
+ "checkpoints/fold_held_S03_gcz.pkl": "1ee6094ee9d88bb8d953ea831aaa4b597429264ee938c2312dbd72d6b9b773f1",
+ "checkpoints/sld_official_medial.pkl": "f565d3ec84d26087dec4a67b7fd385c52eb32790acaa06a2668408f2f3b7bbd8"
+}

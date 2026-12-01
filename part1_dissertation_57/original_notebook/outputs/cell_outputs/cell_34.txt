@@ -98,7 +98,7 @@ STEP 7 — Pooled Error Analysis (GCZ v4/v5) + Literature Comparison
   Pairs ≤  5 mm : 833/1039 (80.2%)
   Pairs ≤ 10 mm : 978/1039 (94.1%)
 
-  CSV → C:\Users\mohse\Desktop\mohsen\dataset\raw\gcz_v5_constrained_errors.csv
+  CSV → <HOME>\Desktop\mohsen\dataset\raw\gcz_v5_constrained_errors.csv
 
 
   LANDMARK-LEVEL COMPARISON WITH LITERATURE

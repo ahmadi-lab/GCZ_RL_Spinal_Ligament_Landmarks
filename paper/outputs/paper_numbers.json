@@ -24,16 +24,16 @@
     "ref_within_5mm_pct": 78.4
   },
   "SLD": {
-    "macro_mae": 2.224,
-    "pass5_case_avg": 90.4,
-    "pass5_pooled_within_class": 90.2,
+    "macro_mae": 2.081,
+    "pass5_case_avg": 90.5,
+    "pass5_pooled_within_class": 90.4,
     "n_ref": 2165,
     "n_pred": 938,
     "pooled_coverage_pct": 43.3,
-    "closest_point_pred_to_ref": 1.787,
-    "closest_point_ref_to_pred": 4.089,
-    "symmetric_nn": 2.938,
-    "ref_within_5mm_pct": 77.6
+    "closest_point_pred_to_ref": 1.683,
+    "closest_point_ref_to_pred": 3.894,
+    "symmetric_nn": 2.788,
+    "ref_within_5mm_pct": 78.7
   },
   "vertebrae_improved_GCZRL_vs_GCZ": 13,
   "ITL_GCZRL_errors_mm": {
@@ -65,15 +65,15 @@
     "ties": 38
   },
   "GCZRL_vs_SLD": {
-    "macro_mae_difference_mm": -0.074,
+    "macro_mae_difference_mm": 0.069,
     "bootstrap_ci95_mm": [
-      -0.386,
-      0.228
+      -0.315,
+      0.416
     ],
-    "wilcoxon_p": 0.3522732573784626,
+    "wilcoxon_p": 0.04780612773308705,
     "cases": 98,
-    "GCZRL_lower": 39,
-    "other_lower": 59,
+    "GCZRL_lower": 34,
+    "other_lower": 64,
     "ties": 0
   },
   "mesh_vertices_median": 33445.0,

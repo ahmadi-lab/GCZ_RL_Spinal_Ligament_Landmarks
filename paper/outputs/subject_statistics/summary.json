@@ -1,0 +1,283 @@
+{
+ "folds_leak_free": true,
+ "fold_audit": [
+  {
+   "fold": "fold_held_S01",
+   "held_out_subject": "S01",
+   "training_subjects": [
+    "S02",
+    "S03"
+   ],
+   "held_out_in_training_subjects": false,
+   "training_vertebrae_from_held_out_subject": [],
+   "test_vertebrae_all_from_held_out_subject": true,
+   "atlas_from_held_out_subject": [],
+   "held_out_annotations_read_before_evaluation": false
+  },
+  {
+   "fold": "fold_held_S02",
+   "held_out_subject": "S02",
+   "training_subjects": [
+    "S01",
+    "S03"
+   ],
+   "held_out_in_training_subjects": false,
+   "training_vertebrae_from_held_out_subject": [],
+   "test_vertebrae_all_from_held_out_subject": true,
+   "atlas_from_held_out_subject": [],
+   "held_out_annotations_read_before_evaluation": false
+  },
+  {
+   "fold": "fold_held_S03",
+   "held_out_subject": "S03",
+   "training_subjects": [
+    "S01",
+    "S02"
+   ],
+   "held_out_in_training_subjects": false,
+   "training_vertebrae_from_held_out_subject": [],
+   "test_vertebrae_all_from_held_out_subject": true,
+   "atlas_from_held_out_subject": [],
+   "held_out_annotations_read_before_evaluation": false
+  }
+ ],
+ "pooled": {
+  "GCZ": {
+   "macro_mae_mm": 2.879493329344986,
+   "pass5_pct": 86.0204081632653
+  },
+  "GCZ-RL": {
+   "macro_mae_mm": 2.1502094051948726,
+   "pass5_pct": 92.6530612244898
+  },
+  "SLD": {
+   "macro_mae_mm": 2.0807748815231077,
+   "pass5_pct": 90.53996598639456
+  }
+ },
+ "per_subject": [
+  {
+   "subject": "S01",
+   "vertebrae": 5,
+   "vertebra_class_cases": 35,
+   "GCZ_mae_mm": 3.7844,
+   "GCZ_pass5_pct": 73.4286,
+   "GCZ-RL_mae_mm": 2.3149,
+   "GCZ-RL_pass5_pct": 88.2857,
+   "SLD_mae_mm": 1.5848,
+   "SLD_pass5_pct": 96.0119,
+   "GCZRL_minus_GCZ_mm": -1.4695,
+   "reduction_pct": 38.8308,
+   "GCZRL_minus_SLD_mm": 0.7301
+  },
+  {
+   "subject": "S02",
+   "vertebrae": 4,
+   "vertebra_class_cases": 28,
+   "GCZ_mae_mm": 2.2081,
+   "GCZ_pass5_pct": 94.2857,
+   "GCZ-RL_mae_mm": 1.9865,
+   "GCZ-RL_pass5_pct": 96.4286,
+   "SLD_mae_mm": 2.1411,
+   "SLD_pass5_pct": 89.8597,
+   "GCZRL_minus_GCZ_mm": -0.2216,
+   "reduction_pct": 10.0362,
+   "GCZRL_minus_SLD_mm": -0.1547
+  },
+  {
+   "subject": "S03",
+   "vertebrae": 5,
+   "vertebra_class_cases": 35,
+   "GCZ_mae_mm": 2.5117,
+   "GCZ_pass5_pct": 92.0,
+   "GCZ-RL_mae_mm": 2.1165,
+   "GCZ-RL_pass5_pct": 94.0,
+   "SLD_mae_mm": 2.5284,
+   "SLD_pass5_pct": 85.6122,
+   "GCZRL_minus_GCZ_mm": -0.3952,
+   "reduction_pct": 15.7342,
+   "GCZRL_minus_SLD_mm": -0.4119
+  }
+ ],
+ "uncertainty": {
+  "subject_level_vs_GCZ": {
+   "unit": "held-out subject (n = 3)",
+   "differences_mm": {
+    "S01": -1.469509995798819,
+    "S02": -0.22160999742828302,
+    "S03": -0.39519699387887197
+   },
+   "mean_mm": -0.6954389957019913,
+   "sd_mm": 0.6759604620296673,
+   "t_interval95_df2_mm": [
+    -2.374617871082065,
+    0.9837398796780825
+   ],
+   "subjects_GCZRL_lower": 3,
+   "exact_sign_flip_p_two_sided": 0.25,
+   "smallest_attainable_p_with_3_subjects": 0.25
+  },
+  "subject_level_vs_SLD": {
+   "unit": "held-out subject (n = 3)",
+   "differences_mm": {
+    "S01": 0.7300736436479194,
+    "S02": -0.15465685857008182,
+    "S03": -0.4119314905109128
+   },
+   "mean_mm": 0.05449509818897491,
+   "sd_mm": 0.5990428510327035,
+   "t_interval95_df2_mm": [
+    -1.433609839015799,
+    1.5426000353937488
+   ],
+   "subjects_GCZRL_lower": 2,
+   "exact_sign_flip_p_two_sided": 1.0,
+   "smallest_attainable_p_with_3_subjects": 0.25
+  },
+  "hierarchical_bootstrap_vs_GCZ": {
+   "unit": "subjects, then vertebrae within subjects",
+   "replicates": 10000,
+   "percentile_ci95_mm": [
+    -1.4159431605645623,
+    -0.17728529254092007
+   ],
+   "share_of_replicates_below_zero": 1.0,
+   "distinct_subject_resamples": 10,
+   "note": "with three subjects only 10 distinct subject multisets exist"
+  },
+  "hierarchical_bootstrap_vs_SLD": {
+   "unit": "subjects, then vertebrae within subjects",
+   "replicates": 10000,
+   "percentile_ci95_mm": [
+    -0.5465959313157556,
+    0.6923141475565819
+   ],
+   "share_of_replicates_below_zero": 0.4199,
+   "distinct_subject_resamples": 10,
+   "note": "with three subjects only 10 distinct subject multisets exist"
+  },
+  "vertebra_level_vs_GCZ": {
+   "unit": "vertebra (n = 14; within-cohort, not independent patients)",
+   "difference_mm": -0.7292839241501134,
+   "cluster_bootstrap_ci95_mm": [
+    -1.0779430300532284,
+    -0.3813868006450845
+   ],
+   "wilcoxon_p_98_cases": 3.7807163505791815e-06,
+   "vertebrae_GCZRL_lower": 13
+  },
+  "vertebra_level_vs_SLD": {
+   "unit": "vertebra (n = 14; within-cohort, not independent patients)",
+   "difference_mm": 0.06943452367176484,
+   "cluster_bootstrap_ci95_mm": [
+    -0.314824090842767,
+    0.41649553199228123
+   ],
+   "wilcoxon_p_98_cases": 0.04780612773308705,
+   "vertebrae_GCZRL_lower": 4
+  }
+ },
+ "leave_one_subject_out": [
+  {
+   "excluded_subject": "none",
+   "subjects": 3,
+   "vertebrae": 14,
+   "GCZ_mm": 2.8795,
+   "GCZRL_mm": 2.1502,
+   "SLD_mm": 2.0808,
+   "reduction_pct": 25.3268,
+   "GCZRL_minus_SLD_mm": 0.0694
+  },
+  {
+   "excluded_subject": "S01",
+   "subjects": 2,
+   "vertebrae": 9,
+   "GCZ_mm": 2.3768,
+   "GCZRL_mm": 2.0587,
+   "SLD_mm": 2.3563,
+   "reduction_pct": 13.3815,
+   "GCZRL_minus_SLD_mm": -0.2976
+  },
+  {
+   "excluded_subject": "S02",
+   "subjects": 2,
+   "vertebrae": 10,
+   "GCZ_mm": 3.148,
+   "GCZRL_mm": 2.2157,
+   "SLD_mm": 2.0566,
+   "reduction_pct": 29.6169,
+   "GCZRL_minus_SLD_mm": 0.1591
+  },
+  {
+   "excluded_subject": "S03",
+   "subjects": 2,
+   "vertebrae": 9,
+   "GCZ_mm": 3.0838,
+   "GCZRL_mm": 2.1689,
+   "SLD_mm": 1.8321,
+   "reduction_pct": 29.6674,
+   "GCZRL_minus_SLD_mm": 0.3369
+  }
+ ],
+ "icp_recomputations": {
+  "subject_runs": 30,
+  "GCZRL_below_GCZ": 30,
+  "reduction_pct_range_by_subject": {
+   "S01": [
+    37.531764092576424,
+    46.59953949231029
+   ],
+   "S02": [
+    7.3458324255059715,
+    20.6954446528823
+   ],
+   "S03": [
+    14.197737190007476,
+    17.472981422675502
+   ]
+  },
+  "GCZRL_below_SLD_by_subject": {
+   "S01": 0,
+   "S02": 4,
+   "S03": 9
+  }
+ },
+ "eligibility": [
+  {
+   "subject": "S01",
+   "cervical": 0,
+   "lumbar": 5,
+   "thoracic": 0,
+   "eligible_for_primary_lumbar_evaluation": true
+  },
+  {
+   "subject": "S02",
+   "cervical": 5,
+   "lumbar": 4,
+   "thoracic": 12,
+   "eligible_for_primary_lumbar_evaluation": true
+  },
+  {
+   "subject": "S03",
+   "cervical": 5,
+   "lumbar": 5,
+   "thoracic": 11,
+   "eligible_for_primary_lumbar_evaluation": true
+  },
+  {
+   "subject": "S04",
+   "cervical": 5,
+   "lumbar": 0,
+   "thoracic": 0,
+   "eligible_for_primary_lumbar_evaluation": false
+  },
+  {
+   "subject": "S05",
+   "cervical": 5,
+   "lumbar": 0,
+   "thoracic": 0,
+   "eligible_for_primary_lumbar_evaluation": false
+  }
+ ],
+ "eligibility_rule": "lumbar vertebrae with expert annotations of all seven classes (the primary-evaluation cohort as defined before this analysis)"
+}

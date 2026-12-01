@@ -43,6 +43,7 @@ def overall():
             f"${n[f'GCZRL_vs_{m}']['macro_mae_difference_mm']:.3f}$ "
             f"[${n[f'GCZRL_vs_{m}']['bootstrap_ci95_mm'][0]:.3f}$, ${n[f'GCZRL_vs_{m}']['bootstrap_ci95_mm'][1]:.3f}$]")
         p = "--" if m == "GCZ-RL" else ("$<$0.001" if n[f"GCZRL_vs_{m}"]["wilcoxon_p"] < 0.001
+                                        else f"{n[f'GCZRL_vs_{m}']['wilcoxon_p']:.3f}" if n[f"GCZRL_vs_{m}"]["wilcoxon_p"] < 0.1
                                         else f"{n[f'GCZRL_vs_{m}']['wilcoxon_p']:.2f}")
         rows.append([m, d["macro_mae"], diff, p, d["pass5_case_avg"], d["closest_point_pred_to_ref"],
                      d["closest_point_ref_to_pred"], d["symmetric_nn"], d["ref_within_5mm_pct"], d["pooled_coverage_pct"]])

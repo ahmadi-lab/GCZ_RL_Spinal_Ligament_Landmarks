@@ -43,5 +43,5 @@
   },
   "runs": 10,
   "runs_all_subjects_improved": 10,
-  "runs_GCZRL_below_SLD": 3
+  "runs_GCZRL_below_SLD": 0
 }

@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "improved": 45,
+    "unchanged": 38,
+    "deteriorated": 15
+  },
+  "deteriorations_by_class": {
+    "SSL": 5,
+    "ISL": 4,
+    "CL": 2,
+    "LF": 2,
+    "ITL": 2
+  },
+  "largest_deterioration_mm": 0.6866561229791208,
+  "largest_deterioration_case": [
+    "S03_L1",
+    "SSL"
+  ],
+  "deteriorations_over_0p5mm": 3
+}

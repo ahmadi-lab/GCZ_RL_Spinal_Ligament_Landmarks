@@ -1,0 +1,22 @@
+{
+ "repeat_a_equals_repeat_b": true,
+ "repeat_a_equals_stored_run_20261027": true,
+ "GCZ_macro_mae_mm": [
+  3.2080384443844925,
+  3.2080384443844925,
+  3.2080384443844925
+ ],
+ "GCZRL_macro_mae_mm": [
+  2.4177688865913347,
+  2.4177688865913347,
+  2.4177688865913347
+ ],
+ "atlas_changed_vs_archived": [
+  "S01_L3",
+  "S02_L3"
+ ],
+ "seconds": [
+  585,
+  710
+ ]
+}

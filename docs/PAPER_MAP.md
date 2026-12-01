@@ -1,6 +1,8 @@
 # Paper item → script → output
 
-Numbering follows the revised journal manuscript. Abbreviations: `P1` =
+Numbering in the first two tables follows the manuscript of 28 October 2026; the final submission renumbers
+some items, and `docs/LABEL_CONCORDANCE.csv` gives the final number of every table, figure, and section label.
+The section "Final submission" at the end uses the final numbering. Abbreviations: `P1` =
 `part1_dissertation_57`, `P2` = `part2_patient_loso_14`, `NB` =
 `P1/original_notebook` (the original analysis notebook, executed unchanged by
 `run_original_notebook.py`), `REV` = `paper/outputs/revision`.
@@ -84,3 +86,37 @@ with the regenerated value, and exits with an error if any differs.
 Every figure is listed with its input files in `docs/FIGURE_AUDIT.md` and
 `paper/outputs/figures/figure_audit.csv` (written by `paper/figures_main.py`); the candidate
 regions are checked against the expert annotations in `docs/REGION_VERIFICATION.md`.
+
+## Final submission (numbering of the final manuscript)
+
+| Item | Content | Script | Output |
+|---|---|---|---|
+| Fig. 17 | Two-panel comparison of GCZ, GCZ-RL, SLD (Expert-Annotated and Experimental Datasets) | `external/c04_comparison_figure.py` | `external/outputs/figures_revised/fig_dataset_comparison.*`, `data/fig_dataset_comparison_values.csv` |
+| Figs. 18–21 | Experimental Dataset: candidates, qualitative, quantitative, independence | `external/c04b_experimental_figures.py` | `external/outputs/figures_revised/fig_experimental_*` |
+| Tables 20–25 | Experimental Dataset tables | `external/c05_tables.py` (scores: `c02_score_all.py`, SLD: `c07_sld_steps.py`) | `manuscript/tables/tab_ext_*.tex` |
+| Section 4.6, Figs. 22–23 | Per-landmark error analysis of GCZ-RL; per-vertebra MAE | `external/c09_error_analysis.py` | `external/outputs/c09_error_analysis/`, `figures_revised/fig_error_analysis.*`, `fig_per_vertebra.*` |
+| Section 3.11, reference freeze | Verification of the 69 candidates (identity, vertebra, surface, side, duplicates, uncertainty flags) | `external/c10_reference_verification.py` | `external/outputs/c10_reference_verification/` |
+| Supplementary S22, Tables S14–S16, Fig. S3 | Extension experiments of the residual correction (negative result) | `extensions/run_loso2.py`, `evaluate_loso2.py`, `evaluate_experimental2.py`, `tables2.py`, `figures2.py`, `fill_results_text.py` | `extensions/outputs/` (not committed), `manuscript/tables/tab_s_ext_*.tex` |
+| All Experimental, error-analysis, and S22 numbers | Claim check (103 claims, figure panels, tables, terminology) | `external/c06_check_text.py` | `external/outputs/c06_check/` |
+| Table (subject level), Supplementary S23 | Subject-level statistics, leave-one-subject-out sensitivity | `paper/subject_level_statistics.py` | `paper/outputs/subject_statistics/` |
+| Section 4.4 (reproducibility of the registrations), Supplementary S24 | Registration audit, root cause, repeatability | `paper/registration_audit.py` | `paper/outputs/registration_audit/` |
+| Section 4.5, Supplementary S25 | Anatomical review of the candidates | `external/c11_anatomical_qc.py` | `external/outputs/c11_anatomical_qc/`, `fig_s_anatomical_review`, `fig_s_cl_itl_closeups` |
+| Section 4.6, Supplementary S26 | Point-level errors with QC status; failure cases; coverage | `external/c12_experimental_error_analysis.py`, `c13_sld_coverage.py` | `external/outputs/c12_error_analysis/`, `c13_coverage/` |
+| Claims of the revision | Verification | `external/c14_check_resolution.py` | `external/outputs/c14_check/` |
+| Section 3.11 (candidate version 2), Supplementary S27 | Audit and versioned dataset of the footprint-guided CL/ITL candidates | `external/c15_candidate_v2.py` | `external/outputs/c15_candidate_v2/` |
+| Section 4.5, Table (candidate versions), Supplementary S27, Fig. S7 | Frozen predictions against versions 1 and 2; old-versus-new comparison | `external/c16_score_candidate_v2.py` | `external/outputs/c16_candidate_v2_scores/`, `fig_s_candidate_v2` |
+| Claims of the candidate-version-2 passages | Verification | `external/c17_check_candidate_v2.py` | `external/outputs/c17_check/` |
+| Section 3.10 (validation paragraph), Section 4.4, Supplementary S28 | Fold audit, point-level class and subject results, SLD recomputation, sensitivity runs | `paper/validation_sensitivity.py` (modes audit, ligaments, stats, sld, et_seeds, atlas, icp_seeds, mesh, zones, summary) | `paper/outputs/validation/` |
+| Section 4.4 tables (seven classes, subject by class, sensitivity); Supplementary Tables of S28 | LaTeX rows | `paper/validation_tables.py`, `paper/validation_inventory.py` | `paper/outputs/validation/tables/` |
+| Section 4.4 figures (seven classes; sensitivity) | Figures | `paper/validation_figures.py` | `paper/outputs/validation/figures/` |
+| Claims of the validation passages | Independent verification | `paper/check_validation.py` | `paper/outputs/validation/claim_check.csv` |
+
+Note (validation round, 27 November 2026): a new Section 4.4 with three tables and two figures was inserted after the primary evaluation, so later sections, tables, and figures of the main text are renumbered; `docs/LABEL_CONCORDANCE.csv` gives the current number of every label.
+
+Additions of the SLD round (28 November 2026):
+
+| Item | Content | Script | Output |
+|---|---|---|---|
+| Tables 5, 7, 9, 10; Fig. 19A | SLD of the primary evaluation (3D Slicer + SlicerVMTK) | `external/sld_slicer/sld_slicer_run.py`, `paper/sld_slicer_checkpoint.py`, `part2_patient_loso_14/run_part2.py` | `checkpoints/sld_slicer_vmtk.pkl`, `paper/outputs/sld_slicer_vmtk/` |
+| (reproducibility record; not in the manuscript) | SLD on the Experimental Dataset, released and per-vertebra isolation | `external/c21_score_sld_full.py` | `external/outputs/c21_sld_full/` |
+| Supplementary S29 (Tables of S29) | environment, verification, routine calls, orientation diagnosis | `external/c18`, `c20`–`c24` | `external/outputs/c18_sld_diagnosis/`, `c20`–`c24` |

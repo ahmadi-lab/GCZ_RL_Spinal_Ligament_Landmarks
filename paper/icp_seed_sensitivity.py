@@ -34,7 +34,8 @@ from data_io import LIGAMENTS, SUBJECT_CODE  # noqa: E402
 from metrics import evaluate  # noqa: E402
 
 SEED_STEP = 10_000          # offset k shifts every ICP seed stream of gcz_predict by k * SEED_STEP
-SLD_MACRO_MAE = 2.224       # SLD has no ICP step; value of the primary evaluation
+# SLD has no ICP step; value of the primary evaluation (3D Slicer + SlicerVMTK run), read from its output table
+SLD_MACRO_MAE = float(pd.read_csv(P2 / "outputs" / "table_P2_2_overall.csv").set_index("method").loc["SLD", "MAE_mm"])
 
 
 def scores(pred, gt):

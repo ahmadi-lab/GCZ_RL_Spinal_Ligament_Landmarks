@@ -1,0 +1,49 @@
+{
+ "registrations": 42,
+ "held_out": 14,
+ "training_side": 28,
+ "same_atlas": 38,
+ "different_atlas": [
+  {
+   "fold": "S01",
+   "role": "test",
+   "target": "S01_L3",
+   "archived_atlas": "S02_L2",
+   "chosen_atlas_recomputed": "S03_L2",
+   "quick_residual_archived_atlas_mm": 1.963330087163043,
+   "quick_residual_chosen_mm": 1.7405690458761827
+  },
+  {
+   "fold": "S01",
+   "role": "train",
+   "target": "S02_L3",
+   "archived_atlas": "S03_L4",
+   "chosen_atlas_recomputed": "S03_L1",
+   "quick_residual_archived_atlas_mm": 5.105412063588804,
+   "quick_residual_chosen_mm": 1.4022898761098817
+  },
+  {
+   "fold": "S02",
+   "role": "test",
+   "target": "S02_L3",
+   "archived_atlas": "S01_L1",
+   "chosen_atlas_recomputed": "S03_L3",
+   "quick_residual_archived_atlas_mm": 1.5077330005826939,
+   "quick_residual_chosen_mm": 1.3339411721680559
+  },
+  {
+   "fold": "S02",
+   "role": "train",
+   "target": "S01_L3",
+   "archived_atlas": "S03_L3",
+   "chosen_atlas_recomputed": "S03_L4",
+   "quick_residual_archived_atlas_mm": 5.3599204602283805,
+   "quick_residual_chosen_mm": 1.9891308356616795
+  }
+ ],
+ "same_atlas_points_identical": 38,
+ "same_atlas_max_point_diff_mm": 0.0,
+ "forced_archived_atlas_points_identical": 2,
+ "forced_archived_atlas_max_point_diff_mm": Infinity,
+ "seconds": 603
+}

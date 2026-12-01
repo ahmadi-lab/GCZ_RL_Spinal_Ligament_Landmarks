@@ -2,7 +2,7 @@
   "fig7_macro_mae_S03_L4": {
     "GCZ": 3.263,
     "GCZ-RL": 1.972,
-    "SLD": 2.771
+    "SLD": 3.17
   },
   "gcz_drawn_vs_saved_max_deviation_mm": 0.0,
   "gczrl_drawn_vs_saved_max_deviation_mm": 0.0,
@@ -28,37 +28,37 @@
     "ALL": {
       "GCZ": 2.932,
       "GCZ-RL": 2.932,
-      "SLD": 2.165
+      "SLD": 2.026
     },
     "PLL": {
       "GCZ": 2.031,
       "GCZ-RL": 2.031,
-      "SLD": 5.222
+      "SLD": 5.098
     },
     "LF": {
       "GCZ": 1.476,
       "GCZ-RL": 1.476,
-      "SLD": 5.386
+      "SLD": 5.073
     },
     "ISL": {
       "GCZ": 3.318,
       "GCZ-RL": 3.032,
-      "SLD": 3.793
+      "SLD": 7.104
     },
     "SSL": {
       "GCZ": 1.554,
       "GCZ-RL": 0.867,
-      "SLD": 0.431
+      "SLD": 0.564
     },
     "ITL": {
       "GCZ": 8.095,
       "GCZ-RL": 0.678,
-      "SLD": 0.845
+      "SLD": 0.49
     },
     "CL": {
       "GCZ": 3.435,
       "GCZ-RL": 2.79,
-      "SLD": 1.554
+      "SLD": 1.834
     }
   },
   "fig7_itl_points": {

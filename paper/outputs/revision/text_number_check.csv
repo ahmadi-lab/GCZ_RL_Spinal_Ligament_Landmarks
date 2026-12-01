@@ -11,8 +11,8 @@ Fig. 7: ITL tips,"right 11.508 to 0.590~mm, left 4.682 to 0.765~mm; ITL class er
 Fig. 7: projection only,projection onto the ITL region alone gives 1.133~mm,True
 Fig. 7: inferior CL landmarks,moved them 3.83~mm (right) and 3.61~mm (left),True
 Fig. 7: inferior CL errors,from 11.96 to 8.88~mm and from 6.92 to 3.40~mm,True
-Fig. 7: macro errors,"3.263~mm (GCZ), 1.972~mm (GCZ-RL), and 2.771~mm (SLD)",True
-Fig. 7: cohort means,"cohort means of 2.879, 2.150, and 2.224~mm",True
+Fig. 7: macro errors,"3.263~mm (GCZ), 1.972~mm (GCZ-RL), and 3.170~mm (SLD)",True
+Fig. 7: cohort means,"cohort means of 2.879, 2.150, and 2.081~mm",True
 Fig. 7: rank,improvement ranks fifth of the 14 held-out vertebrae,True
 Fig. S7: ITL,ITL improves from 8.09 to 0.68~mm,True
 Sec. 4.4: ITL on S03 L4,projection alone reduces the ITL error from 8.095 to 1.133~mm and the complete correction to 0.678~mm,True
@@ -46,7 +46,7 @@ S19 check: tips,"the expert ITL points lie 0.48 (right) and 0.67~mm (left) from 
 S19 check: GCZ position,"the GCZ landmarks lie 11.62 and 5.00~mm from it, on surface that faces posteriorly, whereas the surface at both GCZ-RL landmarks faces laterally",True
 S19 check: leakage,the 530 S03 landmarks of GCZ and GCZ-RL were identical in both runs and equal to the saved predictions,True
 S19 check: side constraint,leaves the ITL errors of all five S03 vertebrae unchanged,True
-S19 check: SLD,"SLD, which shares no step with GCZ-RL, reaches 0.845~mm on this vertebra",True
+S19 check: SLD,"SLD, which shares no step with GCZ-RL, reaches 0.490~mm on this vertebra",True
 S19 origin: atlas,lie 9.60 (right) and 6.41~mm (left) closer to the midline than those of S03 L4,True
 S19 origin: transferred,the transferred points lie 11.65 and 4.33~mm medial of the references,True
 S19 origin: recomputed,reproduces all 28 saved GCZ ITL points,True

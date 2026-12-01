@@ -1,0 +1,6 @@
+subject,cervical,lumbar,thoracic,eligible_for_primary_lumbar_evaluation
+S01,0,5,0,True
+S02,5,4,12,True
+S03,5,5,11,True
+S04,5,0,0,False
+S05,5,0,0,False

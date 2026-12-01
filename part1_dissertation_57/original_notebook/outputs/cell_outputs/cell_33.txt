@@ -90,7 +90,7 @@ STEP 6 — Quantitative Error Metrics  (Hungarian one-to-one correspondence)
   ITL    2.68 ± 1.48     2.75  [2.2 – 3.2 mm]    88.9%         9
   CL     5.99 ± 1.25     8.69  [0.5 – 30.7 mm]    62.6%         9
 
-  Full metrics saved → C:\Users\mohse\Desktop\mohsen\dataset\raw\gcz_metrics_hungarian.csv
+  Full metrics saved → <HOME>\Desktop\mohsen\dataset\raw\gcz_metrics_hungarian.csv
   [Fig 6A] MAE + Pass-Rate heatmaps opened in browser.
   [Fig 6B] MAE bar chart + Pass-Rate opened in browser.
 

@@ -25,6 +25,25 @@ TEX = "".join(p.read_text(encoding="utf-8") for p in [REPO / "manuscript" / "mai
                                                       *sorted((REPO / "manuscript" / "tables").glob("*.tex"))])
 
 
+def unrev(text):
+    """Remove the revision macro \\rev{...} and keep its content, so that passages match the clean publication
+    source as well as the tracked source with revision highlighting."""
+    out, i = [], 0
+    while (j := text.find("\\rev{", i)) >= 0:
+        out.append(text[i:j])
+        k, depth = j + 5, 1
+        while depth:
+            if text[k] == "\\":
+                k += 2
+                continue
+            depth += (text[k] == "{") - (text[k] == "}")
+            k += 1
+        out.append(text[j + 5:k - 1])
+        i = k
+    out.append(text[i:])
+    return "".join(out)
+
+
 def f(x, d=3):
     return f"{x:.{d}f}"
 
@@ -176,7 +195,8 @@ def main():
                             f"{f(bigger[g + '_mae_recomputed'].max(), 2)}~mm to {f(bigger[rl + '_mae_recomputed'].min(), 2)}--"
                             f"{f(bigger[rl + '_mae_recomputed'].max(), 2)}~mm"),
     ]
-    rows = [{"claim": c, "passage": p, "found": p in TEX} for c, p in claims]
+    tex = unrev(TEX)
+    rows = [{"claim": c, "passage": p, "found": unrev(p) in tex} for c, p in claims]
     tab = pd.DataFrame(rows)
     tab.to_csv(OUT / "revision" / "text_number_check.csv", index=False)
     bad = tab[~tab.found]

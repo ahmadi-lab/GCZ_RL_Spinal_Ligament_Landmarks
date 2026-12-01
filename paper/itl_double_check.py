@@ -241,8 +241,9 @@ def main():
         checks[f"{m}: recomputed from raw files = metrics file (max diff {dev:.1e} mm)"] = dev < TOL
     s = tab.set_index("case").loc["Verse581_L4"]
     res["S03_L4"] = {m: float(s[f"{m}_mae_recomputed"]) for m in ("GCZ", "GCZ-RL", "SLD")} | {"projection_only": float(s.projection_only_mae)}
-    checks["class means as reported (6.262 / 1.796 / 0.873 mm)"] = (
-        [round(res[f"{m}_ITL_class_mean_recomputed"], 3) for m in ("GCZ", "GCZ-RL", "SLD")] == [6.262, 1.796, 0.873])
+    # SLD: the released implementation run in 3D Slicer with SlicerVMTK (0.873 mm with the earlier VMTK substitute)
+    checks["class means as reported (6.262 / 1.796 / 0.668 mm)"] = (
+        [round(res[f"{m}_ITL_class_mean_recomputed"], 3) for m in ("GCZ", "GCZ-RL", "SLD")] == [6.262, 1.796, 0.668])
     checks["S03 L4 as reported (8.095 / 0.678 mm)"] = (round(res["S03_L4"]["GCZ"], 3), round(res["S03_L4"]["GCZ-RL"], 3)) == (8.095, 0.678)
     checks["every S03 L4 point is a mesh vertex"] = all(p["distance_to_mesh_vertex_mm"] < 1e-3 for p in pts)
     checks["GCZ-RL points matched to the reference of their own side"] = all(

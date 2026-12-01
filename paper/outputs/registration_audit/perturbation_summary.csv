@@ -1,0 +1,3 @@
+eps_mm,selections,atlas_changed,max_quick_residual_change_mm,median_quick_residual_change_mm,max_point_change_same_atlas_mm
+1e-09,42,7,5.283702909927563,0.0007344638660079505,inf
+1e-06,42,7,5.2297124052209885,0.0008054542748365812,inf

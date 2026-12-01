@@ -15,3 +15,5 @@ Changes against the paper:
 
 Supplementary Section S5 discusses the result, and `docs/CODE_PAPER_AUDIT.md` (finding 14)
 records it.
+
+Note (28 November 2026): the SLD of this run is the earlier run outside 3D Slicer (2.224 mm). The SLD of the paper, the released implementation run in 3D Slicer with SlicerVMTK, is 2.081 mm; it does not use ICP and is therefore the same for recomputed alignments.

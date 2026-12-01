@@ -66,9 +66,10 @@ def main():
     print(f"{'PASS' if ok_mae else 'FAIL'}  recomputed errors equal the saved metrics")
     print(f"{'PASS' if ok_surface else 'FAIL'}  every drawn point lies on the surface "
           f"(max {t.max_dist_to_surface_mm.max()} mm)")
-    expected = {"GCZ": 3.263, "GCZ-RL": 1.972, "SLD": 2.771}
+    # SLD: the released implementation run in 3D Slicer 5.12.4 with SlicerVMTK (2.771 mm with the earlier VMTK substitute)
+    expected = {"GCZ": 3.263, "GCZ-RL": 1.972, "SLD": 3.170}
     ok_caption = rank == 5 and all(abs(macro[k] - val) < 1e-3 for k, val in expected.items())
-    print(f"{'PASS' if ok_caption else 'FAIL'}  caption numbers (3.263 / 1.972 / 2.771 mm, rank 5 of 14)")
+    print(f"{'PASS' if ok_caption else 'FAIL'}  caption numbers (3.263 / 1.972 / 3.170 mm, rank 5 of 14)")
     sys.exit(0 if ok_mae and ok_surface and ok_caption else 1)
 
 

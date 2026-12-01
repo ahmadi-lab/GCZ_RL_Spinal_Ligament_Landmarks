@@ -55,10 +55,17 @@ def saved_text(cell) -> str:
 def normalise(s: str) -> str:
     """Remove run-specific paths and timings before comparing."""
     s = s.replace(str(DATA), "<BASE>").replace(str(OUT), "<OUT>")
-    s = re.sub(r"C:\\Users\\mohse\\Documents\\ligament_AI - Copy \(12\)\\mohsen\\Dataset\\VerSe_Ligaments_GT", "<BASE>", s)
-    s = re.sub(r"C:\\Users\\mohse\\Documents\\ligament_AI - Copy \(12\)\\mohsen", "<OUT>", s)
+    # absolute paths of the machine on which the notebook outputs were saved
+    s = re.sub(r"[A-Za-z]:\\Users\\[^\\]+\\Documents\\[^\\]+\\[^\\]+\\Dataset\\VerSe_Ligaments_GT", "<BASE>", s)
+    s = re.sub(r"[A-Za-z]:\\Users\\[^\\]+\\Documents\\[^\\]+\\[^\\\s'\",]+", "<OUT>", s)
     s = re.sub(r"\d+(\.\d+)?\s*s\b", "<t>s", s)
     return s.strip()
+
+
+def anonymise(s: str) -> str:
+    """Replace the home folder of the machine that runs the notebook by <HOME> in the written outputs."""
+    home = str(Path.home())
+    return s.replace(home, "<HOME>").replace(home.replace("\\", "\\\\"), "<HOME>").replace(home.replace("\\", "/"), "<HOME>")
 
 
 def main():
@@ -89,8 +96,9 @@ def main():
         text = buf.getvalue() + (("\n" + err) if err else "")
         import matplotlib.pyplot as plt
         plt.close("all")
-        (CELL_OUT / f"cell_{i:02d}.txt").write_text(text, encoding="utf-8")
-        run_nb["cells"][i]["outputs"] = [{"output_type": "stream", "name": "stdout", "text": text.splitlines(True)}]
+        shown = anonymise(text)                       # written outputs carry <HOME> instead of the home folder
+        (CELL_OUT / f"cell_{i:02d}.txt").write_text(shown, encoding="utf-8")
+        run_nb["cells"][i]["outputs"] = [{"output_type": "stream", "name": "stdout", "text": shown.splitlines(True)}]
         old = saved_text(cell)
         same = normalise(old) == normalise(text)
         rows.append({"cell": i, "first_line": "".join(cell["source"]).strip().split("\n")[0][:70],

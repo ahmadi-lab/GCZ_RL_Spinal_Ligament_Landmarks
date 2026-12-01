@@ -9,8 +9,8 @@ Pipeline scope:
   Calibration split : 20 cases
   Held-out split    : 37 cases
   Manifest list     : 57 manuscript cases
-  Split manifest out: C:\Users\mohse\Desktop\mohsen\part1_dissertation_57\original_notebook\outputs\gcz_57_split_manifest_USED_BY_NOTEBOOK.csv
+  Split manifest out: <HOME>\Desktop\mohsen\part1_dissertation_57\original_notebook\outputs\gcz_57_split_manifest_USED_BY_NOTEBOOK.csv
   Primary subset    : 9 complete-landmark lumbar vertebrae
-  Current BASE      : C:\Users\mohse\Desktop\mohsen\dataset\raw\VerSe_Ligaments_GT
+  Current BASE      : <HOME>\Desktop\mohsen\dataset\raw\VerSe_Ligaments_GT
 
 Plotly renderer: browser, fast CDN HTML mode: True

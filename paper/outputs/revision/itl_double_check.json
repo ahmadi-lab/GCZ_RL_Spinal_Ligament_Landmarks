@@ -64,11 +64,11 @@
   ],
   "GCZ_ITL_class_mean_recomputed": 6.261924758360655,
   "GCZ-RL_ITL_class_mean_recomputed": 1.7964157993808911,
-  "SLD_ITL_class_mean_recomputed": 0.8725052319328339,
+  "SLD_ITL_class_mean_recomputed": 0.6677167495542294,
   "S03_L4": {
     "GCZ": 8.09483967960842,
     "GCZ-RL": 0.6779114569195122,
-    "SLD": 0.844680954138995,
+    "SLD": 0.4900351930024486,
     "projection_only": 1.1332305680655406
   },
   "ITL_reduction_per_vertebra_mm": {
@@ -224,8 +224,8 @@
   "checks": {
     "GCZ: recomputed from raw files = metrics file (max diff 1.8e-14 mm)": true,
     "GCZ-RL: recomputed from raw files = metrics file (max diff 2.2e-14 mm)": true,
-    "SLD: recomputed from raw files = metrics file (max diff 3.8e-14 mm)": true,
-    "class means as reported (6.262 / 1.796 / 0.873 mm)": true,
+    "SLD: recomputed from raw files = metrics file (max diff 2.2e-16 mm)": true,
+    "class means as reported (6.262 / 1.796 / 0.668 mm)": true,
     "S03 L4 as reported (8.095 / 0.678 mm)": true,
     "every S03 L4 point is a mesh vertex": true,
     "GCZ-RL points matched to the reference of their own side": true,

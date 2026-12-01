@@ -1,0 +1,35 @@
+fold,check,passed
+fold_held_S01,held-out subject not among the training subjects,True
+fold_held_S01,no vertebra both in training and test,True
+fold_held_S01,training vertebrae belong to the training subjects only,True
+fold_held_S01,test vertebrae are all vertebrae of the held-out subject,True
+fold_held_S01,every test atlas is a training vertebra,True
+fold_held_S01,training-side GCZ uses an atlas of the other training subject,True
+fold_held_S01,saved test GCZ covers exactly the held-out vertebrae,True
+fold_held_S01,saved training GCZ covers exactly the training vertebrae,True
+fold_held_S01,held-out annotations not read before evaluation (run record),True
+fold_held_S02,held-out subject not among the training subjects,True
+fold_held_S02,no vertebra both in training and test,True
+fold_held_S02,training vertebrae belong to the training subjects only,True
+fold_held_S02,test vertebrae are all vertebrae of the held-out subject,True
+fold_held_S02,every test atlas is a training vertebra,True
+fold_held_S02,training-side GCZ uses an atlas of the other training subject,True
+fold_held_S02,saved test GCZ covers exactly the held-out vertebrae,True
+fold_held_S02,saved training GCZ covers exactly the training vertebrae,True
+fold_held_S02,held-out annotations not read before evaluation (run record),True
+fold_held_S03,held-out subject not among the training subjects,True
+fold_held_S03,no vertebra both in training and test,True
+fold_held_S03,training vertebrae belong to the training subjects only,True
+fold_held_S03,test vertebrae are all vertebrae of the held-out subject,True
+fold_held_S03,every test atlas is a training vertebra,True
+fold_held_S03,training-side GCZ uses an atlas of the other training subject,True
+fold_held_S03,saved test GCZ covers exactly the held-out vertebrae,True
+fold_held_S03,saved training GCZ covers exactly the training vertebrae,True
+fold_held_S03,held-out annotations not read before evaluation (run record),True
+fold_held_S01,residual training samples from training subjects only (741),True
+fold_held_S02,residual training samples from training subjects only (836),True
+fold_held_S03,residual training samples from training subjects only (765),True
+all,"same reference sets (98 case-classes, identical point counts) for GCZ, GCZ-RL and SLD",True
+all,no missing prediction for any method,True
+S02,leakage test: predictions identical with true and corrupted held-out annotations (archived record),True
+all,"macro MAE recomputed from saved predictions {'GCZ': 2.879, 'GCZ-RL': 2.15, 'SLD': 2.081}",True

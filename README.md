@@ -32,12 +32,15 @@ nested inside the training subjects.
 | Method | MAE (mm) | Pass@5 (%) | Closest point P→R (mm) |
 |---|---|---|---|
 | GCZ (geometry only) | 2.879 | 86.0 | 2.873 |
-| SLD (released code, same evaluator) | 2.224 | 90.4 | 1.787 |
-| **GCZ-RL** | **2.150** | **92.7** | 2.140 |
+| SLD (released code in 3D Slicer 5.12.4 + SlicerVMTK, same evaluator) | **2.081** | 90.5 | **1.683** |
+| **GCZ-RL** | 2.150 | **92.7** | 2.140 |
 
 - **GCZ-RL vs GCZ.** Difference −0.729 mm, 95% vertebra-level bootstrap CI −1.078 to −0.381;
   Wilcoxon p < 0.001. Every held-out subject improved.
-- **GCZ-RL vs SLD.** Difference −0.074 mm, CI −0.386 to 0.228; p = 0.35, not significant.
+- **GCZ-RL vs SLD.** Difference +0.069 mm, CI −0.315 to 0.416; SLD lower in 64 of the 98 vertebra–class cases
+  (Wilcoxon p = 0.048; the cases are nested within vertebrae and subjects). The difference is small and not established at
+  the vertebra or subject level. With the earlier SLD run outside 3D Slicer (VMTK substitute), SLD was 2.224 mm
+  ([docs/SLD_SLICER.md](docs/SLD_SLICER.md)).
 
 MAE is the mean Euclidean distance after one-to-one Hungarian matching. Pass@5 is averaged
 over vertebra–class cases.
@@ -49,12 +52,15 @@ A supplementary vertebra-wise development analysis (57 vertebrae, cervical to lu
 
 ```
 code/ligament/            method and evaluation (gcz.py, gczrl.py, metrics.py, data_io.py, sld_official.py)
-code/third_party/         3D Slicer stub for running SLD outside Slicer; SpineLib is fetched, not stored
+code/third_party/         3D Slicer stub of the earlier SLD run outside Slicer; SpineLib is fetched, not stored
 code/verify_all.py        independent re-computation of the reported metrics (9 checks)
 dataset/                  split, subject codes, checksums, source manifest; raw data are fetched
 part1_dissertation_57/    development analysis (20 calibration / 37 held-out vertebrae)
 part2_patient_loso_14/    primary analysis: patient-level LOSO, leakage test
 paper/                    scripts for every number, table and figure added for the journal paper
+external/                 Experimental Dataset: frozen fold models and SLD on a lumbar spine model (inputs not redistributed);
+                          external/sld_slicer/ runs SLD in 3D Slicer with SlicerVMTK (docs/SLD_SLICER.md)
+extensions/               extension experiments of the residual correction (negative result, Supplementary S22)
 scripts/                  fetch_data.py, fetch_spinelib.py
 docs/                     PAPER_MAP.md (paper item -> script -> output), CODE_PAPER_AUDIT.md
 tests/                    unit tests of the geometric constraints and the metrics
@@ -127,7 +133,7 @@ python paper/make_paper_numbers.py                 # statistics, Table 6, Supple
 python paper/fig6_qualitative_loso.py              # Supplementary Fig. S7 (the previous qualitative figure)
 python paper/check_fig6.py                         # Fig. 7 and S7 points = saved predictions; caption numbers
 python paper/graphical_abstract.py                 # graphical abstract
-python paper/revision_analyses.py                  # component analyses (Section 4.4, Supplementary S8-S11)
+python paper/revision_analyses.py                  # component analyses (Section 4.5, Supplementary S8-S11)
 python paper/figures_main.py                       # Figs. 6, 9, 10, S3-S5 -> paper/outputs/figures (audit CSV)
 python paper/region_verification.py                # Supplementary Table S17
 python paper/margin_verification.py                # Supplementary S16, Fig. S6
@@ -145,8 +151,10 @@ python -m unittest discover -s tests               # geometric constraints and m
 python paper/table3_regressor_comparison.py        # Table 3 and Supplementary Table S6 (slow step, about 25 min)
 ```
 
-`--fresh` recomputes the stored ICP geometry and, for Part 2, the SLD output. SLD needs the
-SpineLib files, which you fetch with `python scripts/fetch_spinelib.py`.
+`--fresh` recomputes the stored ICP geometry. The SLD output of Part 2 is read from
+`checkpoints/sld_slicer_vmtk.pkl`, written by `paper/sld_slicer_checkpoint.py` from the run in 3D Slicer, which needs
+3D Slicer ([docs/SLD_SLICER.md](docs/SLD_SLICER.md)); `--sld substitute --fresh` recomputes the earlier run outside Slicer,
+which needs the SpineLib files (`python scripts/fetch_spinelib.py`).
 
 > **Reproducibility note.** With the stored ICP alignments (the default), every number in the
 > paper is regenerated exactly from the public data. This was verified from a clean download.
@@ -154,14 +162,52 @@ SpineLib files, which you fetch with `python scripts/fetch_spinelib.py`.
 > select a different atlas vertebra for individual targets in a different environment.
 >
 > In a second environment, 2 of the 14 held-out vertebrae changed atlas. The result was
-> GCZ 3.208 mm and GCZ-RL 2.418 mm, against 2.879 and 2.150 mm in the paper; SLD was
-> unchanged. See Supplementary Section S5 and [docs/CODE_PAPER_AUDIT.md](docs/CODE_PAPER_AUDIT.md).
+> GCZ 3.208 mm and GCZ-RL 2.418 mm, against 2.879 and 2.150 mm in the paper; SLD, which does not
+> use ICP, was unchanged. See Supplementary Section S5 and [docs/CODE_PAPER_AUDIT.md](docs/CODE_PAPER_AUDIT.md).
 >
 > `paper/icp_seed_sensitivity.py` quantifies this: it re-runs the complete nested evaluation with
 > all ICP alignments recomputed for ten seed offsets, with nothing else changed. GCZ-RL improved on
 > GCZ in every run (22.8–33.4 %, mean 26.9 %) and for every held-out subject in every run; its
 > absolute error ranged from 2.10 to 2.92 mm (mean 2.36 mm). Offset 0 reproduces the
 > second-environment result exactly (Supplementary Section S13).
+
+### Reproducibility status of the registrations
+
+| Configuration | Status | Command |
+|---|---|---|
+| Archived registrations (GCZ 2.879, GCZ-RL 2.150 mm) | conditionally reproduced: exact when the stored checkpoints are reused | `python part2_patient_loso_14/run_part2.py` |
+| Complete recomputation, seed offset 0 (GCZ 3.208, GCZ-RL 2.418 mm) | reproduced within the pinned environment (repeated runs identical) | `python paper/icp_seed_sensitivity.py run 0` |
+| Archived values by a complete recomputation | not reproduced (atlas of 2 of 14 held-out vertebrae differs) | `python paper/registration_audit.py log` |
+
+`paper/registration_audit.py` traces the difference: with the same atlas, the recomputed GCZ points are bitwise identical to the
+archived ones; the atlas selection by quick ICP from scanner coordinates is sensitive to floating-point-level differences
+(perturbations of 1e-9 mm change it). It writes a registration log, the transforms, their checksums, and an environment lock;
+`tests/test_registration.py` tests the transforms and the reproduction of the archived points.
+
+### Subject-level statistics and anatomical review
+
+`paper/subject_level_statistics.py` reports the primary evaluation at the subject level (three independent subjects; exact
+sign-flip test, hierarchical bootstrap, leave-one-subject-out sensitivity). `external/c11_anatomical_qc.py` reviews the 69
+candidate landmarks of the Experimental Dataset against the expert distributions without using any prediction;
+`external/c12_experimental_error_analysis.py` gives the point-level errors with the QC status, and `external/c13_sld_coverage.py`
+the coverage of the comparison.
+
+### Candidate versions of the Experimental Dataset
+
+Version 1 (the 69 frozen candidates, SHA-256 recorded before scoring) is the evaluation reference of every result. Version 2
+moves 29 CL and ITL candidates to footprint-guided positions proposed for review (not clinically verified, derived from the
+training annotations). `external/c15_candidate_v2.py` audits it and writes the versioned dataset; `external/c16_score_candidate_v2.py`
+scores the identical frozen predictions against both versions (exploratory; every difference is caused by the moved references);
+`external/c17_check_candidate_v2.py` checks the corresponding text. The package of version 2 is not redistributed
+(`GCZRL_CANDIDATES_V2`, default `external/candidates_v2`).
+
+### Validation of the primary evaluation
+
+`paper/validation_sensitivity.py` audits the fold isolation, recomputes point-level errors per class and held-out subject,
+recomputes the earlier SLD run outside 3D Slicer from the meshes, and runs the predefined sensitivity analyses (Extra Trees random states, every admissible
+atlas, full-ICP seeds with the archived atlas, mesh perturbations); `paper/check_validation.py` checks every resulting number
+of the manuscript independently. GCZ-RL, the folds, the annotations, and the matching rule are unchanged. Commands, run
+times, and outputs: [docs/VALIDATION.md](docs/VALIDATION.md).
 
 [docs/PAPER_MAP.md](docs/PAPER_MAP.md) lists, for every table and figure of the paper, the
 script that produces it and its output file.
@@ -193,16 +239,33 @@ its complete configuration reproduces the saved GCZ-RL predictions exactly.
 Outputs are in `paper/outputs/revision/`. `paper/reproducibility_check.py` verifies 68 main
 claims of the paper against the regenerated outputs.
 
+## Experimental Dataset and extension experiments
+
+- **Experimental Dataset** (`external/`; Sections 3.11 and 4.6). The frozen fold models were applied to the five lumbar
+  vertebrae of a separate lumbar spine geometry and compared with 69 expert-guided candidate landmarks, which are not
+  independent ground truth: macro-averaged MAE 5.28 mm (GCZ) and 5.70 mm (GCZ-RL), mean of the three folds, with
+  one entry per surface vertex as in the primary evaluation (a06; an earlier run with every vertex repeated for each incident
+  triangle gave 5.64 and 5.72 mm; c28-c30, Supplementary S30). The comparison on
+  this dataset is GCZ versus GCZ-RL; SLD was run on it in 3D Slicer but could not be evaluated consistently across the seven
+  classes under the same protocol, and its records are kept for reproducibility (docs/SLD_SLICER.md). The
+  input geometry and the candidates are not redistributed.
+- **Error analysis** (`external/c09_error_analysis.py`; Section 4.7). Per-landmark and per-vertebra analysis of GCZ-RL
+  on both datasets, computed from the saved predictions.
+- **Extension experiments** (`extensions/`; Supplementary S22). Geometry-aware features, confidence-gated corrections,
+  ligament-specific regressors, other estimators, and augmentation, selected inside the training subjects by a rule
+  recorded before any outer result and run with five seeds, did not improve on GCZ-RL (2.157 against 2.150 mm). GCZ-RL
+  is the method of the paper; the extensions are kept so that the negative result can be checked.
+
 ## Notes on the evaluation
 
 - **Matched-point metrics.** The reference annotations are dense point sets, while GCZ and
   GCZ-RL output at most ten landmarks per class. MAE and Pass@5 therefore score matched points
   only. Point coverage and matching-independent metrics are reported alongside them
   (Supplementary Tables S2–S3).
-- **SLD.** SLD is run from its released SpineLib code outside 3D Slicer. The VMTK centerline is
-  replaced by a documented cross-section approximation
-  (`code/third_party/slicer_stub/ExtractCenterline.py`). The SLD numbers refer to this
-  implementation.
+- **SLD.** SLD is the released SpineToolkit implementation run in 3D Slicer 5.12.4 with SlicerVMTK, its intended
+  environment (`external/sld_slicer/`, [docs/SLD_SLICER.md](docs/SLD_SLICER.md)). The earlier run outside Slicer, with a
+  cross-section approximation of the VMTK centerline (`code/third_party/slicer_stub/ExtractCenterline.py`), is kept for
+  comparison and is labelled as such.
 - **Post hoc constraint.** The left/right side constraint for ITL and CL in the primary analysis
   was introduced after an earlier run had been inspected; this is disclosed in the paper.
 - **Audit.** [docs/CODE_PAPER_AUDIT.md](docs/CODE_PAPER_AUDIT.md) records the code-versus-manuscript

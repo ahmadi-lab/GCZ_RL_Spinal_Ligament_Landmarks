@@ -1,7 +1,7 @@
-[09:56:33] fold_held_S01: GCZ geometry read from checkpoint (use --fresh to recompute)
-[09:57:38] fold_held_S01: 9 training vertebrae, 741 samples; selected ALL=ET-4/a=0.55, PLL=ET-1/a=0.0, LF=ET-1/a=0.0, ISL=ET-3/a=0.7, SSL=ET-1/a=0.25, ITL=ET-2/a=1.2, CL=ET-2/a=0.25
-[09:57:38] fold_held_S02: GCZ geometry read from checkpoint (use --fresh to recompute)
-[09:58:37] fold_held_S02: 10 training vertebrae, 836 samples; selected ALL=ET-3/a=0.25, PLL=ET-1/a=0.0, LF=ET-1/a=0.4, ISL=ET-2/a=0.7, SSL=ET-2/a=0.4, ITL=ET-1/a=1.2, CL=ET-1/a=0.0
-[09:58:37] fold_held_S03: GCZ geometry read from checkpoint (use --fresh to recompute)
-[09:59:33] fold_held_S03: 9 training vertebrae, 765 samples; selected ALL=ET-1/a=0.0, PLL=ET-1/a=0.0, LF=ET-1/a=0.0, ISL=ET-4/a=0.85, SSL=ET-1/a=0.25, ITL=ET-4/a=1.2, CL=ET-1/a=1.2
-[09:59:33] SLD output read from checkpoint (use --fresh to recompute)
+[15:46:12] fold_held_S01: GCZ geometry read from checkpoint (use --fresh to recompute)
+[15:48:47] fold_held_S01: 9 training vertebrae, 741 samples; selected ALL=ET-4/a=0.55, PLL=ET-1/a=0.0, LF=ET-1/a=0.0, ISL=ET-3/a=0.7, SSL=ET-1/a=0.25, ITL=ET-2/a=1.2, CL=ET-2/a=0.25
+[15:48:47] fold_held_S02: GCZ geometry read from checkpoint (use --fresh to recompute)
+[15:50:45] fold_held_S02: 10 training vertebrae, 836 samples; selected ALL=ET-3/a=0.25, PLL=ET-1/a=0.0, LF=ET-1/a=0.4, ISL=ET-2/a=0.7, SSL=ET-2/a=0.4, ITL=ET-1/a=1.2, CL=ET-1/a=0.0
+[15:50:45] fold_held_S03: GCZ geometry read from checkpoint (use --fresh to recompute)
+[15:53:17] fold_held_S03: 9 training vertebrae, 765 samples; selected ALL=ET-1/a=0.0, PLL=ET-1/a=0.0, LF=ET-1/a=0.0, ISL=ET-4/a=0.85, SSL=ET-1/a=0.25, ITL=ET-4/a=1.2, CL=ET-1/a=1.2
+[15:53:17] SLD output read from the 3D Slicer + SlicerVMTK checkpoint

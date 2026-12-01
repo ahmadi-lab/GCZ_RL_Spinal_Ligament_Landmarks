@@ -77,7 +77,7 @@ def expected_tables():
     # Table 1: counts of the study design
     gcz = m[m.method == "GCZ"]
     T["tab:dataset"] = ("main", {
-        "Annotated vertebrae": [str(ds.loc["Total", "vertebrae"]), None],
+        "Expert-Annotated Dataset, vertebrae": [str(ds.loc["Total", "vertebrae"]), None],
         "Patient-level cohort (primary, LOSO)": [str(folds.test_vertebrae.sum()), None],
         "Independent subjects (primary)": [str(len(folds)), None],
         "Vertebra--class cases (primary)": [str(len(gcz)), None],
@@ -187,7 +187,8 @@ def main():
              "tab:matching_versions": "Table S7", "tab:per_ligament": "Table S8", "tab:selected": "Table S9"}
     rows = []
     for label, (where, exp, groups) in tables.items():
-        got = printed(MAIN if where == "main" else SUPP, label)
+        # tables moved between the main text and the supplement are found wherever their label is
+        got = printed(MAIN if f"\\label{{{label}}}" in MAIN else SUPP, label)
         for r, cells in exp.items():
             if r not in got:
                 rows.append({"table": names[label], "row": r, "column": "", "printed": "(row missing)", "code": "", "ok": False})

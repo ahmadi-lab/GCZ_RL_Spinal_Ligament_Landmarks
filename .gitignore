@@ -19,3 +19,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 manuscript/_build/
+
+# Experimental Dataset inputs and outputs are not redistributed (permission of the model's owners required)
+external/ansys_source_exports/
+external/ansys_candidates/
+external/outputs/
+# outputs of the extension experiments (the protocol, written before any outer result, is kept)
+extensions/outputs/*
+!extensions/outputs/protocol.json
+# candidate version 2 package (not redistributed)
+external/candidates_v2/

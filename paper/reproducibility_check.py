@@ -48,26 +48,26 @@ def main():
         ("Primary cohort: subjects", 3, len(folds), "B", "fold_details.json"),
         ("GCZ macro MAE (mm)", 2.879, overall.loc[g, "MAE_mm"], "B", "table_P2_2_overall.csv"),
         ("GCZ-RL macro MAE (mm)", 2.150, overall.loc[rl, "MAE_mm"], "B", "table_P2_2_overall.csv"),
-        ("SLD macro MAE (mm)", 2.224, overall.loc[sld, "MAE_mm"], "B", "table_P2_2_overall.csv"),
+        ("SLD macro MAE (mm; 3D Slicer + SlicerVMTK)", 2.081, overall.loc[sld, "MAE_mm"], "B", "table_P2_2_overall.csv"),
         ("GCZ to GCZ-RL error reduction (%)", 25.3, red(overall.loc[g, "MAE_mm"], overall.loc[rl, "MAE_mm"]), "B", "table_P2_2_overall.csv"),
         ("GCZ Pass@5 (%)", 86.0, nums[g]["pass5_case_avg"], "A", "paper_numbers.json"),
         ("GCZ-RL Pass@5 (%)", 92.7, nums[rl]["pass5_case_avg"], "A", "paper_numbers.json"),
-        ("SLD Pass@5 (%)", 90.4, nums[sld]["pass5_case_avg"], "A", "paper_numbers.json"),
+        ("SLD Pass@5 (%)", 90.5, nums[sld]["pass5_case_avg"], "A", "paper_numbers.json"),
         ("GCZ reference points within 5 mm (%)", 72.1, nums[g]["ref_within_5mm_pct"], "A", "paper_numbers.json"),
         ("GCZ-RL reference points within 5 mm (%)", 78.4, nums[rl]["ref_within_5mm_pct"], "A", "paper_numbers.json"),
-        ("SLD reference points within 5 mm (%)", 77.6, nums[sld]["ref_within_5mm_pct"], "A", "paper_numbers.json"),
+        ("SLD reference points within 5 mm (%)", 78.7, nums[sld]["ref_within_5mm_pct"], "A", "paper_numbers.json"),
         ("GCZ-RL R-to-P closest point (mm)", 3.297, nums[rl]["closest_point_ref_to_pred"], "A", "paper_numbers.json"),
-        ("SLD R-to-P closest point (mm)", 4.089, nums[sld]["closest_point_ref_to_pred"], "A", "paper_numbers.json"),
+        ("SLD R-to-P closest point (mm)", 3.894, nums[sld]["closest_point_ref_to_pred"], "A", "paper_numbers.json"),
         ("GCZ R-to-P closest point (mm)", 4.024, nums[g]["closest_point_ref_to_pred"], "A", "paper_numbers.json"),
-        ("SLD P-to-R closest point (mm)", 1.787, nums[sld]["closest_point_pred_to_ref"], "A", "paper_numbers.json"),
+        ("SLD P-to-R closest point (mm)", 1.683, nums[sld]["closest_point_pred_to_ref"], "A", "paper_numbers.json"),
         ("GCZ-RL P-to-R closest point (mm)", 2.140, nums[rl]["closest_point_pred_to_ref"], "A", "paper_numbers.json"),
         ("Reference landmarks inside candidate regions (%)", 90.0, nums["zones_inside_pct"], "A", "paper_numbers.json"),
         ("GCZ-RL minus GCZ (mm)", -0.729, nums["GCZRL_vs_GCZ"]["macro_mae_difference_mm"], "A", "paper_numbers.json"),
         ("  95% bootstrap CI, lower (mm)", -1.078, nums["GCZRL_vs_GCZ"]["bootstrap_ci95_mm"][0], "A", "paper_numbers.json"),
         ("  95% bootstrap CI, upper (mm)", -0.381, nums["GCZRL_vs_GCZ"]["bootstrap_ci95_mm"][1], "A", "paper_numbers.json"),
         ("  Wilcoxon p (reported as < 0.001)", 0.001, nums["GCZRL_vs_GCZ"]["wilcoxon_p"], "A", "paper_numbers.json"),
-        ("GCZ-RL minus SLD (mm)", -0.074, nums["GCZRL_vs_SLD"]["macro_mae_difference_mm"], "A", "paper_numbers.json"),
-        ("  Wilcoxon p", 0.35, round(nums["GCZRL_vs_SLD"]["wilcoxon_p"], 2), "A", "paper_numbers.json"),
+        ("GCZ-RL minus SLD (mm)", 0.069, nums["GCZRL_vs_SLD"]["macro_mae_difference_mm"], "A", "paper_numbers.json"),
+        ("  Wilcoxon p", 0.048, round(nums["GCZRL_vs_SLD"]["wilcoxon_p"], 3), "A", "paper_numbers.json"),
         ("Vertebrae improved by GCZ-RL over GCZ", 13, nums["vertebrae_improved_GCZRL_vs_GCZ"], "A", "paper_numbers.json"),
     ]
     # per-subject reductions from unrounded per-case errors (the submitted draft computed them from rounded means)
@@ -78,9 +78,9 @@ def main():
         rows += [(f"{s}: GCZ macro MAE (mm)", a, subj[(g, s)], "B", "table_P2_4_per_subject.csv"),
                  (f"{s}: GCZ-RL macro MAE (mm)", b, subj[(rl, s)], "B", "table_P2_4_per_subject.csv"),
                  (f"{s}: reduction (%)", pct, red(exact[(g, s)], exact[(rl, s)]), "B", "per_vertebra_per_ligament_metrics.csv")]
-    table4 = {"ALL": (2.605, 1.658, 2.382), "PLL": (1.863, 2.445, 1.863), "LF": (1.918, 4.997, 1.912),
-              "ISL": (2.291, 2.039, 2.226), "SSL": (2.917, 1.968, 2.692), "ITL": (6.262, 0.873, 1.796),
-              "CL": (2.302, 1.591, 2.180)}
+    table4 = {"ALL": (2.605, 1.543, 2.382), "PLL": (1.863, 2.310, 1.863), "LF": (1.918, 4.829, 1.912),   # SLD: 3D Slicer + SlicerVMTK
+              "ISL": (2.291, 1.814, 2.226), "SSL": (2.917, 1.800, 2.692), "ITL": (6.262, 0.668, 1.796),
+              "CL": (2.302, 1.601, 2.180)}
     for c, vals in table4.items():
         for m, v in zip((g, sld, rl), vals):
             rows.append((f"{c}: {m} MAE (mm)", v, lig[(m, c)], "B", "table_P2_3_per_ligament.csv"))
@@ -132,7 +132,9 @@ def main():
             return f"{v:.3f}"
         if "(%)" in claim:
             return f"{v:.1f}"
-        return f"{v:.2f}" if "p" in claim.split() else f"{v:g}"
+        if "p" in claim.split():                      # three decimals below 0.1, as in the text (Wilcoxon p = 0.048)
+            return f"{v:.3f}" if v < 0.1 else f"{v:.2f}"
+        return f"{v:g}"
     with open(OUT / "reproducibility_table.tex", "w", encoding="utf-8") as fh:
         for _, r in df.iterrows():
             claim = r.claim.replace("%", r"\%").replace("&", r"\&").replace("<", "$<$").replace("  ", r"\quad ")
