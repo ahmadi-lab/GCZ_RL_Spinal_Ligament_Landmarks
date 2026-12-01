@@ -135,8 +135,10 @@ Trained model: `models/gczrl_extra_trees_final.joblib`.
   surface coordinates without conversion to the coordinate frame SLD expects; the corrected SLD
   execution is reported in Part 2.
 * **Table 4.2 and paper Tables 1–4** come from the original GCZ notebook
-  `original_notebook/GCZ_journal_FINAL_57_20_37_eval9_ORIGINAL.ipynb` (unchanged; SHA-256
-  `691f3ee2…`). `run_original_notebook.py` executes it on the packaged data, changing only the
+  `original_notebook/GCZ_journal_FINAL_57_20_37_eval9_ORIGINAL.ipynb` (unchanged except that the
+  absolute paths of the machine on which it was run are written as `<BASE>` (data folder) and
+  `<OUT>` (output folder) in its code and saved outputs; SHA-256 with LF line endings
+  `008483d1…`, previously `691f3ee2…`). `run_original_notebook.py` executes it on the packaged data, changing only the
   data/output paths and not opening a browser. All 37 code cells run without error; 32 give text
   output identical to the saved notebook and the other 5 differ only in file paths, library
   versions, or a figure saved as HTML instead of PNG (no `kaleido`). `extract_tables.py` reproduces
