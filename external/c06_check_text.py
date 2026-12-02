@@ -35,12 +35,19 @@ TEXT = {"main": (MS / "main.tex").read_text(encoding="utf-8"), "supp": (MS / "su
         "letter": (MS / "submission" / "cover_letter.tex").read_text(encoding="utf-8"), "highlights": (MS / "highlights.txt").read_text(encoding="utf-8")}
 CLASSES = ["ALL", "PLL", "LF", "ISL", "SSL", "ITL", "CL"]
 rows = []
+# Final manuscript (1 December 2026): the authors condensed the Methods paragraph on the candidate landmarks. Its details are stated in
+# Supplementary Section S20, whose generated text is checked verbatim by c14_check_resolution.py. Claims of the condensed sentences are
+# reported with the status "condensed" when the condensed paragraph is present; they are not failures.
+CONDENSED_MAIN = ("The 69 candidate landmarks were derived from manually defined ANSYS spring connections and mapped to the reconstructed "
+                  "vertebral surfaces using anatomical guidance informed by registered expert annotations.")
+CONDENSED_CLAIMS = {"displacement", "class counts", "level counts", "rule agreement", "disagreements ISL or LF", "distinct"}
 
 
 def claim(desc, printed, value, source, where="main", ok=True):
     found = printed in TEXT[where]
     rows.append({"claim": desc, "printed": printed, "recomputed": str(value)[:300], "source": source, "document": where,
-                 "status": "ok" if (found and ok) else ("MISSING" if not found else "VALUE MISMATCH")})
+                 "status": "ok" if (found and ok) else ("condensed" if (not found and desc in CONDENSED_CLAIMS and CONDENSED_MAIN in TEXT["main"])
+                                                        else ("MISSING" if not found else "VALUE MISMATCH"))})
 
 
 f = lambda x, d=2: f"{x:.{d}f}"                                       # noqa: E731
@@ -442,14 +449,15 @@ mv, sv = vis(TEXT["main"]), vis(TEXT["supp"])
 term = {
     "no revision macro in clean main.tex": "\\rev" not in TEXT["main"],
     "no revision macro in clean supplementary.tex": "\\rev" not in TEXT["supp"],
-    "ANSYS named once in the main text": len(re.findall(r"ANSYS", mv)) == 1,
+    "ANSYS named once in the main text (twice with the condensed candidate paragraph)": len(re.findall(r"ANSYS", mv)) == (2 if CONDENSED_MAIN in mv else 1),
     "no 'revised' in main text": not re.search(r"revised", mv, re.I),
     "no 'additional anatomical' in main or supplement": not re.search(r"additional anatomical", mv + sv, re.I),
     "no 'finite element model' in main text (only modeling/simulation)": not re.search(r"finite element model\b(?!ing)", mv),
     "'Experimental Results' heading": "\\subsection{Experimental Results}" in mv,
     "'Expert-Annotated Dataset' defined in Section 3.1": "The Expert-Annotated Dataset consisted of 57 vertebrae" in mv,
     "'Experimental Dataset' defined in Section 3.1": "the \\emph{Experimental Dataset}, consists of five lumbar vertebrae" in mv,
-    "candidates disclosed as not ground truth and not simulation": "neither independently obtained expert ground truth nor results of a mechanical simulation" in mv,
+    "candidates disclosed as not ground truth and not simulation": ("neither independently obtained expert ground truth nor results of a mechanical simulation" in mv
+        or (CONDENSED_MAIN in mv and "rather than independently established clinical ground truth" in mv and "no finite element simulation was performed" in mv)),
     "no previous-version wording in visible text": not re.search(r"previous version|previous draft|submitted draft|in this revision", mv + sv, re.I),
     "no GCZ-RL2 / GCZ-RL+ / GCZ-RL v2 in manuscript, supplement, letter, highlights": not re.search(r"GCZ-RL(2|\+| ?v2)", TEXT["main"] + TEXT["supp"] + TEXT["letter"] + TEXT["highlights"]),
     "no 'revised candidate' as a dataset name": not re.search(r"revised candidate", mv + sv, re.I),
@@ -473,7 +481,9 @@ MARK = ("GCZ-RL2", "data-leakage test", "Annotated data and external validation"
         "The patient-level cohort consists", "previous version", "previous draft", "Dataset organization", "\\begin{", "\\end{", "\\centering", "\\revfloat", "\\caption",
         "\\label", "\\renewcommand", "\\scriptsize", "\\footnotesize", "\\resizebox", "\\toprule", "\\midrule", "\\bottomrule", "\\cmidrule", "\\inputrows", "\\textbf",
         "\\includegraphics", "\\revstart", "\\revend", "\\paragraph", "\\subsection", "&", "SLD", "{lineno}", "\\clearpage",
-        "Two design elements were essential")   # condensed by ms_tools/compress_revision.py (30 November 2026)
+        "Two design elements were essential",   # condensed by ms_tools/compress_revision.py (30 November 2026)
+        "%% AUTHORS --", "%% Dr. Maohua Lin is listed", "%% If this changes, move", "%% Full postal addresses")   # author block confirmed
+        # by all authors: comments replaced by ms_tools/authors_final_revision.py (1 December 2026)
 hunks, outside = [], []
 for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
     if tag != "equal":
@@ -483,13 +493,14 @@ pd.DataFrame(hunks).to_csv(O / "main_tex_changed_hunks.csv", index=False)
 
 L.to_csv(O / "numerical_claims_ledger.csv", index=False)
 T.to_csv(O / "tables_regenerated.csv", index=False)
-summary = {"generated_text_verbatim": text_ok, "claims": len(L), "claims_ok": int((L.status == "ok").sum()), "failed_claims": L[L.status != "ok"][["claim", "status", "printed"]].to_dict("records"),
+summary = {"generated_text_verbatim": text_ok, "claims": len(L), "claims_ok": int((L.status == "ok").sum()), "claims_condensed": int((L.status == "condensed").sum()),
+           "failed_claims": L[~L.status.isin(["ok", "condensed"])][["claim", "status", "printed"]].to_dict("records"),
            "figure_panel_A_equals_table_5": f"{sum(fig_ok)} of {len(fig_ok)}", "figure_panel_B_equals_class_table": f"{sum(b_ok)} of {len(b_ok)}",
            "supplementary_extension_class_table_equals_table_5": f"{sum(supp_ok)} of {len(supp_ok)}",
            "tables": len(T), "tables_identical": int(T.identical.sum()), "terminology": term, "obsolete_text_left": left,
            "experimental_tables_and_text_without_sld": f"{sum(ext_ok)} of {len(ext_ok)}",
            "main_tex_hunks": len(hunks), "removed_lines_outside_addressed_passages": outside}
-ok = (all(text_ok.values()) and summary["claims_ok"] == summary["claims"] and all(fig_ok) and len(fig_ok) == 24 and all(b_ok) and all(supp_ok) and len(supp_ok) == 24
+ok = (all(text_ok.values()) and summary["claims_ok"] + summary["claims_condensed"] == summary["claims"] and all(fig_ok) and len(fig_ok) == 24 and all(b_ok) and all(supp_ok) and len(supp_ok) == 24
       and all(ext_ok) and len(ext_ok) == 11
       and summary["tables_identical"] == summary["tables"]
       and all(term.values()) and not left and not outside)

@@ -29,3 +29,12 @@ extensions/outputs/*
 !extensions/outputs/protocol.json
 # candidate version 2 package (not redistributed)
 external/candidates_v2/
+
+# LaTeX build products
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.synctex.gz
+*.toc
+*.spl

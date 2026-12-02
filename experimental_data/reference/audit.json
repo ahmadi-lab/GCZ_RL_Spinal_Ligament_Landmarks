@@ -1,0 +1,296 @@
+{
+  "inputs": {
+    "ANSYS_points_X_only.csv": "aafb45a90b3b10f813e9a1a4b02beff6aa4b8c8b516ce95da844ea2fa803c5c9",
+    "ANSYS_xyz_only.csv": "34dc7224ea82af7620e59e0302644f7fca6c78d3057b124936d81011019a12ac",
+    "README.txt": "8103bb6baec5b790cbb7b2446b3433e5d8e262d8c74e99e1d95a4fbd71cafc34"
+  },
+  "n_rows": 69,
+  "xyz_export_identical": true,
+  "status_values": [
+    "UNVERIFIED_EXPERT_GUIDED_CANDIDATE_NOT_GROUND_TRUTH"
+  ],
+  "label_values": [
+    "ANSYS_CANDIDATE_POINTS_CROSSES_ONLY"
+  ],
+  "vertebra_counts": {
+    "L1": 10,
+    "L2": 17,
+    "L3": 18,
+    "L4": 15,
+    "L5": 9
+  },
+  "class_counts": {
+    "CL": 21,
+    "ISL": 16,
+    "ITL": 10,
+    "LF": 8,
+    "ALL": 6,
+    "PLL": 4,
+    "SSL": 4
+  },
+  "class_by_level": {
+    "L1": {
+      "ALL": 1,
+      "CL": 2,
+      "ISL": 2,
+      "ITL": 2,
+      "LF": 1,
+      "PLL": 1,
+      "SSL": 1
+    },
+    "L2": {
+      "ALL": 2,
+      "CL": 5,
+      "ISL": 4,
+      "ITL": 2,
+      "LF": 2,
+      "PLL": 1,
+      "SSL": 1
+    },
+    "L3": {
+      "ALL": 1,
+      "CL": 7,
+      "ISL": 5,
+      "ITL": 2,
+      "LF": 1,
+      "PLL": 1,
+      "SSL": 1
+    },
+    "L4": {
+      "ALL": 1,
+      "CL": 5,
+      "ISL": 3,
+      "ITL": 2,
+      "LF": 3,
+      "PLL": 0,
+      "SSL": 1
+    },
+    "L5": {
+      "ALL": 1,
+      "CL": 2,
+      "ISL": 2,
+      "ITL": 2,
+      "LF": 1,
+      "PLL": 1,
+      "SSL": 0
+    }
+  },
+  "part_counts": {
+    "ALL I": 3,
+    "ALL S": 3,
+    "CL I": 1,
+    "CL S": 20,
+    "ISL I": 10,
+    "ISL S": 6,
+    "ITL L": 5,
+    "ITL R": 5,
+    "LF I": 6,
+    "LF S": 2,
+    "PLL S": 4,
+    "SSL": 4
+  },
+  "side_counts": {
+    "ALL": 6,
+    "CL L": 13,
+    "CL R": 8,
+    "ISL": 16,
+    "ITL": 10,
+    "LF": 8,
+    "PLL": 4,
+    "SSL": 4
+  },
+  "objectid_endpoint_unique": true,
+  "spring_endpoint_on_same_vertebra": 69,
+  "nearest_surface_is_own_vertebra": 69,
+  "distinct_coordinates_at_tolerance": {
+    "1e-06 mm": 69,
+    "0.5 mm": 69,
+    "1.0 mm": 69,
+    "2.0 mm": 69
+  },
+  "pairs_closer_than_2mm_same_vertebra": [],
+  "candidates_per_original_location": {
+    "L3-05": [
+      "L3-X16",
+      "L3-X17"
+    ]
+  },
+  "n_original_locations_used": 68,
+  "original_locations_not_used": [],
+  "displacement_mm": {
+    "count": 69.0,
+    "mean": 8.844,
+    "std": 7.365,
+    "min": 0.712,
+    "25%": 2.92,
+    "50%": 5.319,
+    "75%": 16.772,
+    "max": 23.004
+  },
+  "surface_distance_mm": {
+    "count": 69.0,
+    "mean": 0.0,
+    "std": 0.0,
+    "min": 0.0,
+    "25%": 0.0,
+    "50%": 0.0,
+    "75%": 0.0,
+    "max": 0.0
+  },
+  "inside_outer_surface": 29,
+  "position_rule_agrees_with_provisional_class": 61,
+  "class_changes_vs_old_reference": [
+    {
+      "CandidateID": "L1-X04",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L1-X06",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L1-X09",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L2-X06",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L2-X07",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L2-X11",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L2-X12",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L2-X13",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L2-X15",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L2-X17",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X04",
+      "orig_location_class_a03": "LF",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L3-X05",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L3-X06",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L3-X09",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X10",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X12",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X14",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X16",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X17",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L3-X18",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L4-X02",
+      "orig_location_class_a03": "PLL",
+      "Ligament": "LF"
+    },
+    {
+      "CandidateID": "L4-X06",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L4-X09",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L4-X10",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L4-X12",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L4-X14",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L4-X15",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L5-X04",
+      "orig_location_class_a03": "SSL",
+      "Ligament": "ISL"
+    },
+    {
+      "CandidateID": "L5-X06",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    },
+    {
+      "CandidateID": "L5-X07",
+      "orig_location_class_a03": "ITL",
+      "Ligament": "CL"
+    }
+  ],
+  "frozen_at_utc": "2026-11-24T19:11:09+00:00",
+  "reference_revised_sha256": "7d982d1ff160a47d80d81192f9ad478ef24c5f1fcbe5dd060f6f153a4c28a1c9"
+}

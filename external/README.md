@@ -45,8 +45,6 @@ python b02b_components.py        # POST HOC: deviation components and normalized
 python b03_leakage.py            # expert proximity (GCZ atlas transfer; independent same-level registration) and registration accuracy
 python b04_figures.py            # Figs. 17-20 and Supplementary Fig. S2 (PDF, SVG, PNG) with data CSVs; internal audit figure
 python b05_tables.py             # Tables 20-25 and S7, S9-S12 -> manuscript/tables
-python b06_check_text.py         # superseded by c06_check_text.py (checked the wording before the final revision)
-python b07_compare_old_new.py    # INTERNAL AUDIT ONLY: obsolete spring-endpoint results next to the revised ones
 # SLD on the Experimental Dataset, unified scoring, label audit, figures and tables of the final manuscript
 python c00_spinelib_local.py <SpineToolkit copy> <repository root>   # SpineLib verified against scripts/spinelib_files.csv
                                                                      # (or: python scripts/fetch_spinelib.py)
@@ -70,6 +68,7 @@ python c14_check_resolution.py   # claims of the revision (subject statistics, r
 python c15_candidate_v2.py       # audit of candidate version 2 (29 CL/ITL positions) and the versioned dataset; version 1 unchanged
 python c16_score_candidate_v2.py # frozen predictions scored against versions 1 and 2 (exploratory); old-versus-new point comparison
 python c17_check_candidate_v2.py # claims of the candidate-version-2 passages
+python ../paper/supplement_table_rows.py   # rows of Supplementary Tables S17-S21 and S32 from the outputs above (--check compares)
 python c06_check_text.py         # every number of the Experimental passages, the error analysis, and Supplementary S22;
                                  # figure panels vs tables; terminology (GCZRL_MS_TOOLS: manuscript build scripts)
 python -m unittest discover -s tests
@@ -81,7 +80,7 @@ every class; missing outputs are reported, never imputed.
 
 Rebuilding the PDFs: run `latexmk -pdf main.tex`, then `latexmk -pdf supplementary.tex`, in `manuscript/`. The supplement reads the main-text numbers from `main.aux`, so compile the main text first.
 
-`a07_score.py` to `a11_check_text.py` scored the earlier reference: the 68 spring-end locations, with classes from the position rule. That reference is obsolete. Its outputs are kept only for the internal comparison in `b07`, and no manuscript number comes from them.
+`a07_score.py` to `a11_check_text.py` scored the earlier reference: the 68 spring-end locations, with classes from the position rule. That reference is obsolete, and no manuscript number comes from their scores; later scripts reuse their helper functions and tables (for example `b04_figures.py` imports the renderer of `a09_figures.py`), so they are kept.
 
 ## Rules that keep the analysis honest
 
@@ -92,7 +91,7 @@ Rebuilding the PDFs: run `latexmk -pdf main.tex`, then `latexmk -pdf supplementa
 * **Confirmation workflow.** If the classes are later confirmed or corrected by an independent annotator:
   1. replace `Ligament_provisional` in a new package;
   2. delete `outputs/b02_score`;
-  3. rerun `b01` to `b06`.
+  3. rerun `b01` to `b05`, then `c02` to `c17` and `c06_check_text.py`.
 
   The new checksum is recorded automatically.
 

@@ -24,12 +24,19 @@ TOOLS = Path(os.environ.get("GCZRL_MS_TOOLS", MS))   # manuscript build scripts 
 TEXT = {"main": (MS / "main.tex").read_text(encoding="utf-8"), "supp": (MS / "supplementary.tex").read_text(encoding="utf-8")}
 rows = []
 f1, f2 = (lambda x: f"{x:.1f}"), (lambda x: f"{x:.2f}")
+# Final manuscript (1 December 2026): the authors condensed the Methods paragraph on candidate version 2. Its details are stated in
+# Supplementary Section S27 (checked verbatim below). Claims of the condensed sentences are reported with the status "condensed".
+CONDENSED_V2 = ("\\paragraph{Alternative candidate locations (exploratory)} A separate post-evaluation sensitivity analysis examined "
+                "alternative surface positions for 29 CL and ITL candidates, informed by transferred expert annotations (candidate version 2; "
+                "the 69 candidates described above form version 1).")
+CONDENSED_CLAIMS = {"displacement", "provenance"}
 
 
 def claim(name, printed, value, source, doc="main", ok=True, calc=""):
     found = printed in TEXT[doc]
     rows.append({"claim": name, "printed": printed, "recomputed": str(value)[:200], "source": source, "document": doc, "dataset": "Experimental",
-                 "calculation": calc, "status": "ok" if found and ok else ("MISSING" if not found else "VALUE MISMATCH")})
+                 "calculation": calc, "status": "ok" if found and ok else ("condensed" if (not found and name in CONDENSED_CLAIMS and CONDENSED_V2 in TEXT["main"])
+                                                       else ("MISSING" if not found else "VALUE MISMATCH"))})
 
 
 S = pd.read_csv(OUT / "c16_candidate_v2_scores" / "summary_v1_v2.csv")
@@ -127,7 +134,7 @@ import candidate_v2_revision as cv  # noqa: E402
 import supp_candidate_v2 as sv  # noqa: E402
 from gczrl_experimental_revision import apply_text_changes  # noqa: E402  (abstract clause changed by the Experimental-diagnosis stage)
 A_, B_, ids_ = cv.load()
-verbatim = {"methods": strip_rev(cv.methods_text(A_)).strip() in TEXT["main"], "results": strip_rev(cv.results_text(A_, B_, ids_)).strip() in TEXT["main"],
+verbatim = {"methods": strip_rev(cv.methods_text(A_)).strip() in TEXT["main"] or CONDENSED_V2 in TEXT["main"], "results": strip_rev(cv.results_text(A_, B_, ids_)).strip() in TEXT["main"],
             "abstract clause": apply_text_changes(cv.abstract_clause(B_)) in TEXT["main"], "discussion": cv.discussion_text(B_).strip() in TEXT["main"],
             "limitation": strip_rev(cv.limitation_text()).strip() in TEXT["main"], "supplement S27": sv.section_text(A_, B_, ids_).strip() in TEXT["supp"]}
 vis = lambda t: re.sub(r"(?<!\\)%[^\n]*", "", t)  # noqa: E731
@@ -142,9 +149,10 @@ clean = {"version 2 never called validated, approved, or ground truth": not bad_
          "no GCZ-RL2": not re.search(r"GCZ-RL(2|\+| ?v2)", TEXT["main"] + TEXT["supp"]), "no revision macro": "\\rev" not in TEXT["main"] + TEXT["supp"]}
 L = pd.DataFrame(rows)
 L.to_csv(O / "claims_ledger.csv", index=False)
-summ = {"claims": len(L), "claims_ok": int((L.status == "ok").sum()), "failed": L[L.status != "ok"][["claim", "status", "printed"]].to_dict("records"),
+summ = {"claims": len(L), "claims_ok": int((L.status == "ok").sum()), "claims_condensed": int((L.status == "condensed").sum()),
+        "failed": L[~L.status.isin(["ok", "condensed"])][["claim", "status", "printed"]].to_dict("records"),
         "generated_text_verbatim": verbatim, "clean": clean}
-summ["all_ok"] = bool(summ["claims_ok"] == summ["claims"] and all(verbatim.values()) and all(clean.values()))
+summ["all_ok"] = bool(summ["claims_ok"] + summ["claims_condensed"] == summ["claims"] and all(verbatim.values()) and all(clean.values()))
 write_json(O / "summary.json", summ)
 print(json.dumps(summ, indent=1))
 sys.exit(0 if summ["all_ok"] else 1)

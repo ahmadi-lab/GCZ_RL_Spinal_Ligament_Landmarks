@@ -1,2 +1,5 @@
 # shell scripts keep LF line endings on every platform
 *.sh text eol=lf
+
+# data of the Experimental results: stored byte for byte (SHA256SUMS.txt)
+experimental_data/** -text

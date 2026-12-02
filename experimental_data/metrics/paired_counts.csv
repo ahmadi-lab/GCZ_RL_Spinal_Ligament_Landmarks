@@ -1,0 +1,7 @@
+fold,comparison,cases,lower,unchanged,higher,mean_delta_mm
+fold_held_S01,GCZ-RL minus GCZ,33,6,19,8,0.44786643526875564
+fold_held_S01,GCZ-RL minus SLD,9,2,0,7,0.9892228818596228
+fold_held_S02,GCZ-RL minus GCZ,33,4,20,9,0.5842365461925187
+fold_held_S02,GCZ-RL minus SLD,9,1,0,8,1.3805808603285605
+fold_held_S03,GCZ-RL minus GCZ,33,4,18,11,0.3161405775210472
+fold_held_S03,GCZ-RL minus SLD,9,1,0,8,1.8002430987637037

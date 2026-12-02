@@ -1,0 +1,9 @@
+{
+  "metric_code": "code/ligament/metrics.py (evaluate, summarize)",
+  "reference_sha256": "7d982d1ff160a47d80d81192f9ad478ef24c5f1fcbe5dd060f6f153a4c28a1c9",
+  "predictions_sha256": {
+    "a06": "8c4f0a7af465897de174f1166629cf849b337ac496cf32088012ec2071e16f0c",
+    "sld_steps": "59c8cca48d2c3ebc576de0255bf6088ab998caaaba992e52e10f92100799d584"
+  },
+  "max_abs_difference_macro_mae_vs_b02_mm": 0.0
+}

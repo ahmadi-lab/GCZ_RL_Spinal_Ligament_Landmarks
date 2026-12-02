@@ -1,10 +1,17 @@
 # GCZ-RL: Geometry-Calibrated Residual Learning for Spinal Ligament Landmark Localization on Vertebral Surface Meshes
 
-Code, trained models, predictions, and reproducibility scripts for the manuscript
+Code, predictions, data of the Experimental results, manuscript, and reproducibility scripts for the manuscript
 
 > M. Ahmadi, M. Lin, Y. Tang, F. D. Vrionis. *GCZ-RL: Geometry-Calibrated Residual Learning for
 > Spinal Ligament Landmark Localization on Vertebral Surface Meshes.*
 > 2026.
+
+| Start here | |
+|---|---|
+| Manuscript (final version, PDF and LaTeX) | [`manuscript/`](manuscript/) |
+| Data behind the Experimental results | [`experimental_data/`](experimental_data/) |
+| Every figure and table with the script that produces it | [`docs/PAPER_MAP.md`](docs/PAPER_MAP.md) |
+| Reproduce the paper | [Reproduce the paper](#reproduce-the-paper) |
 
 GCZ-RL localizes sparse ligament attachment landmarks (ALL, PLL, LF, ISL, SSL, ITL, CL) on
 vertebral surface meshes. It works in three steps:
@@ -60,11 +67,13 @@ part2_patient_loso_14/    primary analysis: patient-level LOSO, leakage test
 paper/                    scripts for every number, table and figure added for the journal paper
 external/                 Experimental Dataset: frozen fold models and SLD on a lumbar spine model (inputs not redistributed);
                           external/sld_slicer/ runs SLD in 3D Slicer with SlicerVMTK (docs/SLD_SLICER.md)
+experimental_data/        data behind the Experimental results: the 69 candidate landmarks, the predictions of the three folds,
+                          the scores, and recompute_results.py, which reproduces the reported values from them
 extensions/               extension experiments of the residual correction (negative result, Supplementary S22)
 scripts/                  fetch_data.py, fetch_spinelib.py
-docs/                     PAPER_MAP.md (paper item -> script -> output), CODE_PAPER_AUDIT.md
+docs/                     PAPER_MAP.md (every figure and table -> script), CODE_PAPER_AUDIT.md, SLD_SLICER.md, VALIDATION.md
 tests/                    unit tests of the geometric constraints and the metrics
-manuscript/               LaTeX source and PDFs of the paper, cover letter
+manuscript/               LaTeX source and PDFs of the final manuscript and the supplementary material
 ```
 
 ## Installation
@@ -209,8 +218,8 @@ atlas, full-ICP seeds with the archived atlas, mesh perturbations); `paper/check
 of the manuscript independently. GCZ-RL, the folds, the annotations, and the matching rule are unchanged. Commands, run
 times, and outputs: [docs/VALIDATION.md](docs/VALIDATION.md).
 
-[docs/PAPER_MAP.md](docs/PAPER_MAP.md) lists, for every table and figure of the paper, the
-script that produces it and its output file.
+[docs/PAPER_MAP.md](docs/PAPER_MAP.md) lists, for every table and figure of the final manuscript, the
+script that produces it and the file it writes to `manuscript/`.
 
 ## Component analyses
 
@@ -248,7 +257,9 @@ claims of the paper against the regenerated outputs.
   triangle gave 5.64 and 5.72 mm; c28-c30, Supplementary S30). The comparison on
   this dataset is GCZ versus GCZ-RL; SLD was run on it in 3D Slicer but could not be evaluated consistently across the seven
   classes under the same protocol, and its records are kept for reproducibility (docs/SLD_SLICER.md). The
-  input geometry and the candidates are not redistributed.
+  candidate landmarks, the predictions, and the scores of the reported run are in `experimental_data/`
+  (`python experimental_data/recompute_results.py` reproduces 5.28 and 5.70 mm); the vertebral surfaces and the source
+  exports of the model are not redistributed.
 - **Error analysis** (`external/c09_error_analysis.py`; Section 4.7). Per-landmark and per-vertebra analysis of GCZ-RL
   on both datasets, computed from the saved predictions.
 - **Extension experiments** (`extensions/`; Supplementary S22). Geometry-aware features, confidence-gated corrections,
