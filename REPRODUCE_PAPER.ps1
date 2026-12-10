@@ -78,7 +78,7 @@ if (-not (Test-Path $Py)) {
     if (Get-Command uv -ErrorAction SilentlyContinue) { & uv venv --python 3.11 .venv; & uv pip install --python $Py -r requirements.txt }
     else { & py -3.11 -m venv .venv; & $Py -m pip install -r requirements.txt }
 }
-Step 'Python and packages' '.' @('-c', 'import sys, numpy, scipy, sklearn, pandas, trimesh; print("[env] Python", sys.version.split()[0], "| numpy", numpy.__version__, "| scikit-learn", sklearn.__version__)')
+Step 'Python and packages' '.' @('-c', "import sys, numpy, scipy, sklearn, pandas, trimesh; print('[env] Python', sys.version.split()[0], '| numpy', numpy.__version__, '| scikit-learn', sklearn.__version__)")
 $RawRoot = if ($env:GCZRL_RAW_ROOT) { $env:GCZRL_RAW_ROOT } else { Join-Path $Root 'dataset\raw' }
 $env:GCZRL_RAW_ROOT = $RawRoot
 if (-not (Test-Path (Join-Path $RawRoot 'VerSe_Ligaments_GT'))) {
