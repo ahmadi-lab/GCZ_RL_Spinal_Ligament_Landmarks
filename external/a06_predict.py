@@ -48,7 +48,9 @@ from data_io import SOURCE_ID  # noqa: E402
 import sys  # noqa: E402
 # seed offset k (robustness analysis): all ICP seeds shifted by 10000 * k, as in paper/icp_seed_sensitivity.py
 OFFSET = int(sys.argv[sys.argv.index("--offset") + 1]) if "--offset" in sys.argv else 0
-O = out_dir("a06_predict") if OFFSET == 0 else out_dir(f"a06_predict/seed_offset_{OFFSET}")
+SOUP = "--triangle-soup" in sys.argv   # earlier run of 29 November 2026: every vertex repeated for each incident triangle
+O = (out_dir("a06_predict_triangle_soup_20261129") if SOUP else
+     out_dir("a06_predict") if OFFSET == 0 else out_dir(f"a06_predict/seed_offset_{OFFSET}"))
 BASE = BASE
 MODELS = BASE / "part2_patient_loso_14" / "outputs" / "models"
 FOLDS = json.loads((BASE / "part2_patient_loso_14" / "outputs" / "fold_details.json").read_text())
@@ -102,7 +104,7 @@ def predict_one(v, atlas, thr, fb, s):
 
 
 def main():
-    ext, frame = external_vertices()
+    ext, frame = external_vertices_triangle_soup() if SOUP else external_vertices()
     rows, diag, zones = [], [], []
     hashes = {"frame": sha256(OUT / "a02_frame" / "frame.json"),
               "surfaces": {lv: sha256(OUT / "a01_audit" / f"{lv}_outer_recon.stl") for lv in LEVELS}, "fold_bundles": {}}
