@@ -1,0 +1,9 @@
+row,col1,col2
+"Expert-Annotated Dataset, vertebrae",57,
+"Patient-level cohort (primary, LOSO)",14,
+Independent subjects (primary),3,
+Vertebra--class cases (primary),98,
+Reference points (primary),2165,
+Calibration vertebrae (development),20,
+Held-out vertebrae (development),37,
+Ligament classes,7,

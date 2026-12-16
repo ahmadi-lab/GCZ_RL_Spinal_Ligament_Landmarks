@@ -102,6 +102,7 @@ if __name__ == "__main__":
     if "method" in pred and "family" not in pred:
         pred = pred[pred.method == sys.argv[2]].assign(family=sys.argv[2])
     df = run(pred, sys.argv[2], sys.argv[3])
+    Path(sys.argv[4]).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(sys.argv[4], index=False)
     s = df.groupby("ligament")[["error_gcz_mm", "error_corrected_mm", "change_mm"]].mean().round(2)
     s["harmful"] = df.groupby("ligament")["class"].apply(lambda x: int((x == "harmful").sum()))

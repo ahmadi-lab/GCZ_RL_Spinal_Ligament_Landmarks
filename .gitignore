@@ -38,3 +38,6 @@ external/candidates_v2/
 *.synctex.gz
 *.toc
 *.spl
+
+# the manuscript is kept outside the repository (point GCZRL_MS_DIR to it)
+manuscript/

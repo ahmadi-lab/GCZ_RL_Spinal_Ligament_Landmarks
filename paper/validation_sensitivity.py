@@ -843,10 +843,32 @@ def mode_summary():
                "subject_runs_GCZRL_below_GCZ", "subject_runs", "runs_GCZRL_below_SLD"]].to_string())
 
 
+
+# ------------------------------------------------------------------------------------------ comparison with the extension run
+def mode_et_extension():
+    """Fill max_dev_vs_extension_run_mm of et_seed_<k>.csv from the saved predictions, once the extension experiments have run
+    (REPRODUCE_PAPER.ps1 runs the validation round before them); nothing is recomputed."""
+    base = Path(__import__("os").environ.get("GCZRL_EXTENSIONS_OUT", REPO / "extensions" / "outputs"))
+    for f in sorted(OUT.glob("et_seed_[0-9]*.csv")):
+        if "case_class" in f.name:
+            continue
+        off = int(f.stem.split("_")[-1])
+        ext = base / f"seed{off}" / "predictions_expert_annotated.csv"
+        if not ext.exists():
+            continue
+        e = pd.read_csv(ext)
+        e = e[e.family == "GCZ-RL"][["patient", "level", "ligament", "point_index", "x", "y", "z"]]
+        mine = pd.read_csv(OUT / f"et_seed_{off}_predictions.csv.gz")
+        dev = max_dev(table_from_csv_frame(mine), table_from_csv_frame(e))
+        t = pd.read_csv(f)
+        t["max_dev_vs_extension_run_mm"] = dev
+        t.to_csv(f, index=False)
+        print(f"offset {off}: largest deviation from the extension run {dev:.3g} mm")
+
 if __name__ == "__main__":
     mode, args = sys.argv[1], [int(x) for x in sys.argv[2:]]
     OUT.mkdir(parents=True, exist_ok=True)
     {"audit": lambda: mode_audit(), "ligaments": lambda: mode_ligaments(), "stats": lambda: mode_stats(), "sld": lambda: mode_sld(), "zones": lambda: mode_zones(), "mesh_pose": lambda: mode_mesh_pose(),
-     "et_seeds": lambda: mode_et_seeds(args),
+     "et_seeds": lambda: mode_et_seeds(args), "et_extension": lambda: mode_et_extension(),
      "atlas": lambda: mode_atlas(), "icp_seeds": lambda: mode_icp_seeds(args), "mesh": lambda: mode_mesh(),
      "summary": lambda: mode_summary()}[mode]()

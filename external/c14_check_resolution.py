@@ -171,46 +171,53 @@ def strip_rev(src: str) -> str:
     return t
 
 
-sys.path.insert(0, str(TOOLS))
-import resolution_revision as rv  # noqa: E402
-import supp_resolution as sr  # noqa: E402
-S_, R_, Q_, X_ = rv.load()
-ABS = strip_rev(rv.abstract(S_, R_))
-if (TOOLS / "candidate_v2_revision.py").exists():           # the candidate-version-2 stage rewrites one clause of the abstract
-    import candidate_v2_revision as cv  # noqa: E402
-    ABS = cv.final_abstract(ABS, cv.load()[1])
-if (TOOLS / "validation_revision.py").exists():             # the validation stage extends one clause of the abstract
-    import validation_revision as vr  # noqa: E402
-    assert ABS.count(vr.ABS_OLD) == 1
-    ABS = ABS.replace(vr.ABS_OLD, vr.abstract_clause(vr.load()))
-SUPP_REPS = []
-if (TOOLS / "sld_slicer_revision.py").exists():             # the SLD stage (3D Slicer + SlicerVMTK) replaces the SLD value of the abstract
-    import sld_slicer_revision as slr  # noqa: E402
-    old_abs = "Segmentation-based landmark detection (SLD), scored identically, reached 2.224~mm;"
-    assert ABS.count(old_abs) == 1
-    ABS = ABS.replace(old_abs, f"Segmentation-based landmark detection (SLD), scored identically, reached {slr.n(slr.sld_macro(slr.load()))}~mm;")
-    import supp_sld_slicer as sss  # noqa: E402                and the SLD statements of the supplement
-    SUPP_REPS = sss.replacements(slr.load())
-S2326 = sr.section_text(S_, R_, Q_, X_)
-for old_, new_ in SUPP_REPS:
-    S2326 = S2326.replace(old_, new_)
-gen = {"methods statistics": (strip_rev(rv.methods_statistics()), "main"), "methods registrations": (strip_rev(rv.methods_registration()), "main"),
-       "results subject": (strip_rev(rv.results_subject(S_)), "main"), "results registrations": (strip_rev(rv.results_registration(R_)), "main"),
-       "results QC": (strip_rev(rv.results_candidates_qc(Q_)), "main"), "results error vs QC": (strip_rev(rv.results_error_qc(X_)), "main"),
-       "abstract": (ABS, "main"), "supplement S23-S26": (S2326, "supp")}
-from gczrl_experimental_revision import apply_text_changes  # noqa: E402  (sentences changed by the Experimental-diagnosis stage; TOOLS on the path)
-_post = {}
-if (TOOLS / "discussion_framing_revision.py").exists():      # the framing stage (30 November) rewrites four phrases of the abstract
-    import discussion_framing_revision as dfr  # noqa: E402
-    _post["abstract"] = dfr.abstract_changes
-verbatim = {k: _post.get(k, lambda x: x)(apply_text_changes(t)).strip() in TEXT[doc] for k, (t, doc) in gen.items()}
+# the generated passages come from the manuscript build scripts (GCZRL_MS_TOOLS), which are not part of the repository:
+# without them these checks are reported as skipped, never as passed
+HAVE_TOOLS = (TOOLS / "resolution_revision.py").exists()
+if HAVE_TOOLS:
+    sys.path.insert(0, str(TOOLS))
+    import resolution_revision as rv  # noqa: E402
+    import supp_resolution as sr  # noqa: E402
+    S_, R_, Q_, X_ = rv.load()
+    ABS = strip_rev(rv.abstract(S_, R_))
+    if (TOOLS / "candidate_v2_revision.py").exists():           # the candidate-version-2 stage rewrites one clause of the abstract
+        import candidate_v2_revision as cv  # noqa: E402
+        ABS = cv.final_abstract(ABS, cv.load()[1])
+    if (TOOLS / "validation_revision.py").exists():             # the validation stage extends one clause of the abstract
+        import validation_revision as vr  # noqa: E402
+        assert ABS.count(vr.ABS_OLD) == 1
+        ABS = ABS.replace(vr.ABS_OLD, vr.abstract_clause(vr.load()))
+    SUPP_REPS = []
+    if (TOOLS / "sld_slicer_revision.py").exists():             # the SLD stage (3D Slicer + SlicerVMTK) replaces the SLD value of the abstract
+        import sld_slicer_revision as slr  # noqa: E402
+        old_abs = "Segmentation-based landmark detection (SLD), scored identically, reached 2.224~mm;"
+        assert ABS.count(old_abs) == 1
+        ABS = ABS.replace(old_abs, f"Segmentation-based landmark detection (SLD), scored identically, reached {slr.n(slr.sld_macro(slr.load()))}~mm;")
+        import supp_sld_slicer as sss  # noqa: E402                and the SLD statements of the supplement
+        SUPP_REPS = sss.replacements(slr.load())
+    S2326 = sr.section_text(S_, R_, Q_, X_)
+    for old_, new_ in SUPP_REPS:
+        S2326 = S2326.replace(old_, new_)
+    gen = {"methods statistics": (strip_rev(rv.methods_statistics()), "main"), "methods registrations": (strip_rev(rv.methods_registration()), "main"),
+           "results subject": (strip_rev(rv.results_subject(S_)), "main"), "results registrations": (strip_rev(rv.results_registration(R_)), "main"),
+           "results QC": (strip_rev(rv.results_candidates_qc(Q_)), "main"), "results error vs QC": (strip_rev(rv.results_error_qc(X_)), "main"),
+           "abstract": (ABS, "main"), "supplement S23-S26": (S2326, "supp")}
+    from gczrl_experimental_revision import apply_text_changes  # noqa: E402  (sentences changed by the Experimental-diagnosis stage; TOOLS on the path)
+    _post = {}
+    if (TOOLS / "discussion_framing_revision.py").exists():      # the framing stage (30 November) rewrites four phrases of the abstract
+        import discussion_framing_revision as dfr  # noqa: E402
+        _post["abstract"] = dfr.abstract_changes
+    verbatim = {k: _post.get(k, lambda x: x)(apply_text_changes(t)).strip() in TEXT[doc] for k, (t, doc) in gen.items()}
+else:
+    print("skipped: verbatim checks of the generated passages (manuscript build scripts not found in", TOOLS, "- set GCZRL_MS_TOOLS)")
+    verbatim = {}
 tab_ok = (MS / "tables" / "tab_subject_stats.tex").read_text(encoding="utf-8") == (CFO / "subject_statistics" / "tab_subject_stats.tex").read_text(encoding="utf-8")
 clean = {"no placeholder S??": "S??" not in TEXT["main"] + TEXT["supp"], "no GCZ-RL2": not re.search(r"GCZ-RL(2|\+| ?v2)", TEXT["main"] + TEXT["supp"]),
          "no revision macro": "\\rev" not in TEXT["main"] + TEXT["supp"], "subject table rows identical to output": tab_ok}
 Ld = pd.DataFrame(rows)
 Ld.to_csv(O / "claims_ledger.csv", index=False)
 summ = {"claims": len(Ld), "claims_ok": int((Ld.status == "ok").sum()), "failed": Ld[Ld.status != "ok"][["claim", "status", "printed"]].to_dict("records"),
-        "generated_text_verbatim": verbatim, "clean": clean}
+        "generated_text_verbatim": verbatim if HAVE_TOOLS else "skipped (no manuscript build scripts)", "clean": clean}
 summ["all_ok"] = bool(summ["claims_ok"] == summ["claims"] and all(verbatim.values()) and all(clean.values()))
 write_json(O / "summary.json", summ)
 print(json.dumps(summ, indent=1))

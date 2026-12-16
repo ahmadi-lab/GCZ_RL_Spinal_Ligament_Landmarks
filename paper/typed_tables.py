@@ -108,8 +108,8 @@ def generate(verbose=True):
         (OUT / f"{stem}.tex").write_text(tex_rows(rows, groups), encoding="utf-8")
         printed = ct.printed(ct.MAIN if f"\\label{{{label}}}" in ct.MAIN else ct.SUPP, label)
         for r, cells in rows.items():
-            got = printed.get(r)
-            ok = got is not None and all(c is None or (k < len(got[0]) and got[0][k] == c) for k, c in enumerate(cells))
+            got = printed.get(ct.clean(r))          # the manuscript rows are read with ct.clean (\%, $-$, bold removed)
+            ok = got is not None and all(c is None or (k < len(got[0]) and got[0][k] == ct.clean(c)) for k, c in enumerate(cells))
             if not ok:
                 bad_rows += 1
                 if verbose:

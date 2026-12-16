@@ -10,15 +10,20 @@
       -SpineToolkit "C:\...\SpineToolkit-62f39cff..." `                # SpineToolkit checkout (SpineLib), pinned commit 62f39cf
       -AnsysRoot   "C:\...\ansys_source_exports" `                     # Experimental Dataset inputs (not redistributed)
       -Candidates  "C:\...\ANSYS_Crosses_Only_20261124" `
-      -CandidatesV2 "C:\...\CL_ITL_Expert_Neighborhood_Review_20261125"
+      -CandidatesV2 "C:\...\CL_ITL_Expert_Neighborhood_Review_20261125" `
+      -Manuscript  "C:\...\manuscript"                               # optional: your copy of the manuscript (main.tex, ...)
+
+  The manuscript is not part of the repository. With -Manuscript (copied into manuscript\, which git ignores) or an existing
+  manuscript\main.tex, the run compiles the PDFs and compares every number, table, and figure with the paper; without it, every
+  output is still produced and those comparisons are reported as skipped.
 
   Without the Experimental inputs or 3D Slicer, those parts are skipped and the report lists their items as NOT RUN.
   -Resume skips the steps that a previous run of this script completed (logs\reproduce_done.txt); use it after fixing a failure.
   Raw data: GCZRL_RAW_ROOT, or fetched into dataset\raw. Python: .venv (created with uv or py -3.11), or the interpreter in PY.
-  Run time on an 8-core laptop: about 7 hours (ICP seeds 2-3 h, validation 2.5 h, extensions 1 h).
+  Run time on an 8-core laptop: about 10 hours (measured: 9 h 50 min).
 #>
 param([string]$SlicerExe = '', [string]$SpineToolkit = '', [string]$AnsysRoot = '', [string]$Candidates = '', [string]$CandidatesV2 = '',
-      [string]$Staging = '', [switch]$Resume)
+      [string]$Staging = '', [string]$Manuscript = '', [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -36,6 +41,13 @@ if (-not $Resume) {
     "{0} {1}" -f ([DateTimeOffset]::Now.ToUnixTimeSeconds()), (Get-Date -Format s) | Set-Content (Join-Path $Root 'logs\reproduce_start.txt') -Encoding ASCII
     'stage,step,seconds,status' | Set-Content $Times -Encoding UTF8
 }
+$MsDir = Join-Path $Root 'manuscript'
+if ($Manuscript) {
+    if (-not (Test-Path (Join-Path $Manuscript 'main.tex'))) { Write-Host "No main.tex in $Manuscript" -ForegroundColor Red; exit 1 }
+    if ((Resolve-Path $Manuscript).Path -ne (Join-Path $Root 'manuscript')) { Copy-Item -Recurse -Force (Join-Path $Manuscript '*') $MsDir }
+}
+foreach ($d in 'tables', 'figs', 'supplementary_figs') { New-Item -ItemType Directory -Force (Join-Path $MsDir $d) | Out-Null }   # table rows are written here
+$HaveMs = Test-Path (Join-Path $MsDir 'main.tex')
 $DoneSet = @{}; if (Test-Path $Done) { Get-Content $Done | Where-Object { $_ } | ForEach-Object { $DoneSet[$_] = 1 } }
 $Repeated = 'sklearn\.utils\.parallel\.delayed. should be used with'
 $script:Stage = ''; $script:N = 0
@@ -113,6 +125,11 @@ if ($SlicerExe -and (Test-Path $SlicerExe)) {
         Step 'SLD in 3D Slicer: Experimental Dataset' '.' @('--no-main-window', '--no-splash', '--python-script', 'external\sld_slicer\sld_slicer_run.py') $SlicerExe
     }
     Step 'SLD checkpoint of the primary evaluation' '.' @('paper\sld_slicer_checkpoint.py', 'external\outputs\c19_sld_slicer')
+    # second, independent Slicer run of the Expert-Annotated Dataset: paper/check_validation.py compares it byte for byte
+    $env:GCZRL_SLD_OUT = 'external\outputs\c19_sld_slicer_repeat'
+    $env:GCZRL_SLD_JOBS = 'external\sld_slicer\jobs_expert_annotated.json'
+    Step 'SLD in 3D Slicer again (repeat run, Expert-Annotated Dataset)' '.' @('--no-main-window', '--no-splash', '--python-script', 'external\sld_slicer\sld_slicer_run.py') $SlicerExe
+    $env:GCZRL_SLD_OUT = 'external\outputs\c19_sld_slicer'
 }
 
 Stage '3  Development analysis, primary evaluation, and the paper analyses'
@@ -166,6 +183,8 @@ if ($HaveExp) {
     Step 'a06 GCZ, GCZ + projection, GCZ-RL (reported run)' 'external' @('a06_predict.py')
     foreach ($k in 1, 2, 3, 4) { Step "a06 ICP seed offset $k" 'external' @('a06_predict.py', '--offset', "$k") }
     Step 'a06 earlier run (repeated vertices)' 'external' @('a06_predict.py', '--triangle-soup')
+    Step 'a07 scores of the earlier reference (comparison panel of b04)' 'external' @('a07_score.py')
+    Step 'a10b Supplementary Table S8 (b05 and c05 rewrite S9-S10 later)' 'external' @('a10b_supp_tables.py')
     Step 'b01 candidate audit and frozen reference' 'external' @('b01_revised_reference.py')
     Step 'b02 scoring' 'external' @('b02_score.py')
     Step 'b02b deviation components' 'external' @('b02b_components.py')
@@ -177,6 +196,38 @@ if ($HaveExp) {
     Step 'The GCZ-RL family reproduces the published selection' 'extensions' @('test_repro.py')
     foreach ($k in 0, 1, 2, 3, 4) { Step "Nested selection, seed offset $k (~10 min)" 'extensions' @('run_loso2.py', '--seed-offset', "$k", '--tag', "seed$k") }
     Step 'Outer evaluation of the five seeds' 'extensions' @('evaluate_loso2.py', 'seed0', 'seed1', 'seed2', 'seed3', 'seed4')
+
+    Stage '7  Experimental Dataset: SLD, comparison, figures, tables, diagnosis'
+    if (Test-Path (Join-Path $Root 'code\third_party\SpineLib')) {
+        Step 'c01 SLD reproduces its stored output (Verse561)' 'external' @('c01_sld_predict.py', '--verify', 'Verse561')
+        Step 'c01 SLD as released on the five vertebrae' 'external' @('c01_sld_predict.py', '--experimental')
+        Step 'c01b where SLD stops' 'external' @('c01b_sld_diagnose.py')
+        Step 'c07 SLD routines one at a time' 'external' @('c07_sld_steps.py', '--verify', 'Verse561', '--experimental')
+        Step 'c18 SLD instrumented diagnosis' 'external' @('c18_sld_diagnose.py')
+        Step 'c20 SLD variants outside Slicer' 'external' @('c20_sld_standalone_variants.py', '--experimental', '--verse', 'Verse005', 'Verse561', 'Verse581')
+    }
+    Step 'c03 label audit' 'external' @('c03_label_audit.py')
+    Step 'c03b facet joint gaps' 'external' @('c03b_joint_gap.py')
+    Step 'c08 CL positions for review (never scored)' 'external' @('c08_cl_proposal.py')
+    Step 'c10 reference verification' 'external' @('c10_reference_verification.py')
+    # c21 scores SLD; c02 needs it, c04b needs c02, c11 needs c04b, c15 needs c11; c21 runs again after c15
+    if (Test-Path (Join-Path $Root 'external\outputs\c19_sld_slicer')) {
+        Step 'c21 every SLD variant scored' 'external' @('c21_score_sld_full.py')
+        Step 'c22 3D Slicer SLD vs earlier SLD (Supplementary Table S32)' 'external' @('c22_sld_expert_annotated_check.py')
+        Step 'c23 SLD orientation' 'external' @('c23_sld_orientation.py')
+        Step 'c24 SLD landmarks on the surface' 'external' @('c24_sld_on_surface.py')
+    }
+    Step 'c02 unified scoring' 'external' @('c02_score_all.py')
+    Step 'c04 Figure 19 (both datasets)' 'external' @('c04_comparison_figure.py')
+    Step 'c04b Figures 20-23' 'external' @('c04b_experimental_figures.py')
+    Step 'c05 Tables 24-29, S8-S13' 'external' @('c05_tables.py')
+    Step 'c09 Figures 24-25: error analysis' 'external' @('c09_error_analysis.py')
+    Step 'c11 anatomical QC (Supplementary Figs. S4-S5)' 'external' @('c11_anatomical_qc.py')
+    if ($CandidatesV2) {
+        Step 'c15 candidate version 2 audit' 'external' @('c15_candidate_v2.py')
+        Step 'c21 again, with the candidate version 2 table' 'external' @('c21_score_sld_full.py')
+    }
+    # Extension experiments on the Experimental Dataset (Supplementary Tables S14-S16, Fig. S3)
     foreach ($k in 0, 1, 2, 3, 4) { Step "Experimental Dataset, seed $k" 'extensions' @('evaluate_experimental2.py', "seed$k") }
     foreach ($d in @(@('predictions_expert_annotated.csv', 'GCZ-RL', 'A', 'expert_annotated_gczrl'), @('predictions_expert_annotated.csv', 'GCZ-RL2', 'A', 'expert_annotated_gczrl2'),
                      @('experimental_predictions.csv', 'GCZ-RL', 'B', 'experimental_gczrl'), @('experimental_predictions.csv', 'GCZ-RL2', 'B', 'experimental_gczrl2'))) {
@@ -187,36 +238,14 @@ if ($HaveExp) {
     Step 'Supplementary Tables S14-S16' 'extensions' @('tables2.py', 'seed0', 'summary_seed0_seed1_seed2_seed3_seed4')
     Step 'Supplementary Fig. S3' 'extensions' @('figures2.py', 'seed0', 'summary_seed0_seed1_seed2_seed3_seed4', 'seed0', 'seed1', 'seed2', 'seed3', 'seed4')
     Step 'Numbers of Supplementary S22' 'extensions' @('fill_results_text.py')
-
-    Stage '7  Experimental Dataset: SLD, comparison, figures, tables, diagnosis'
-    if (Test-Path (Join-Path $Root 'code\third_party\SpineLib')) {
-        Step 'c01 SLD reproduces its stored output (Verse561)' 'external' @('c01_sld_predict.py', '--verify', 'Verse561')
-        Step 'c01 SLD as released on the five vertebrae' 'external' @('c01_sld_predict.py', '--experimental')
-        Step 'c01b where SLD stops' 'external' @('c01b_sld_diagnose.py')
-        Step 'c07 SLD routines one at a time' 'external' @('c07_sld_steps.py')
-        Step 'c18 SLD instrumented diagnosis' 'external' @('c18_sld_diagnose.py')
-        Step 'c20 SLD variants outside Slicer' 'external' @('c20_sld_standalone_variants.py')
-    }
-    if (Test-Path (Join-Path $Root 'external\outputs\c19_sld_slicer')) {
-        Step 'c21 every SLD variant scored' 'external' @('c21_score_sld_full.py')
-        Step 'c22 3D Slicer SLD vs earlier SLD (Supplementary Table S32)' 'external' @('c22_sld_expert_annotated_check.py')
-        Step 'c23 SLD orientation' 'external' @('c23_sld_orientation.py')
-        Step 'c24 SLD landmarks on the surface' 'external' @('c24_sld_on_surface.py')
-    }
-    Step 'c02 unified scoring' 'external' @('c02_score_all.py')
-    Step 'c03 label audit' 'external' @('c03_label_audit.py')
-    Step 'c03b facet joint gaps' 'external' @('c03b_joint_gap.py')
-    Step 'c04 Figure 19 (both datasets)' 'external' @('c04_comparison_figure.py')
-    Step 'c04b Figures 20-23' 'external' @('c04b_experimental_figures.py')
-    Step 'c05 Tables 24-29, S8-S13' 'external' @('c05_tables.py')
-    Step 'c08 CL positions for review (never scored)' 'external' @('c08_cl_proposal.py')
-    Step 'c09 Figures 24-25: error analysis' 'external' @('c09_error_analysis.py')
-    Step 'c10 reference verification' 'external' @('c10_reference_verification.py')
-    Step 'c11 anatomical QC (Supplementary Figs. S4-S5)' 'external' @('c11_anatomical_qc.py')
+    # the validation round (stage 4) ran before the extension experiments: compare its Extra Trees seed runs with them now
+    Step 'Validation: Extra Trees seeds against the extension run' '.' @('paper\validation_sensitivity.py', 'et_extension')
+    Step 'Validation: summary, with that comparison' '.' @('paper\validation_sensitivity.py', 'summary')
+    Step 'Validation tables, with that comparison' '.' @('paper\validation_tables.py')
+    # c12 reads the feature stability of the extensions
     Step 'c12 point-level errors (Supplementary Fig. S6)' 'external' @('c12_experimental_error_analysis.py')
     Step 'c13 coverage (Supplementary Table S22)' 'external' @('c13_sld_coverage.py')
     if ($CandidatesV2) {
-        Step 'c15 candidate version 2 audit' 'external' @('c15_candidate_v2.py')
         Step 'c16 Table 30, Supplementary Table S23, Fig. S7' 'external' @('c16_score_candidate_v2.py')
     }
     Step 'c25 Experimental diagnosis' 'external' @('c25_experimental_diagnosis.py')
@@ -228,19 +257,24 @@ if ($HaveExp) {
 
 Stage '8  Manuscript: every figure and table, PDFs, checks'
 Step 'Supplementary Tables S17-S21, S32 (rows from the outputs)' '.' @('paper\supplement_table_rows.py')
-Step 'Tables typed in the manuscript source, rebuilt from the outputs' '.' @('paper\typed_tables.py')
-Step 'Copy every output into manuscript/ and compile the PDFs' '.' @('paper\build_manuscript_assets.py', '--pdf')
 Step 'Reproducibility check (68 values)' '.' @('paper\reproducibility_check.py')
-Step 'Numbers of the text against the outputs' '.' @('paper\check_text_numbers.py')
-Step 'Every cell of the typed tables' '.' @('paper\check_tables.py')
-Step 'Validation claims' '.' @('paper\check_validation.py')
-if ($HaveExp) {
-    Step 'c14 claims of the revision' 'external' @('c14_check_resolution.py')
-    if ($CandidatesV2) { Step 'c17 claims of the candidate-version-2 passages' 'external' @('c17_check_candidate_v2.py') }
-    Step 'c06 every number of the Experimental passages' 'external' @('c06_check_text.py')
-    Step 'Unit tests (Experimental metrics)' 'external' @('-m', 'unittest', 'discover', '-s', 'tests')
+if ($HaveMs) {
+    Step 'Tables typed in the manuscript source, rebuilt from the outputs' '.' @('paper\typed_tables.py')
+    Step 'Copy every output into manuscript/ and compile the PDFs' '.' @('paper\build_manuscript_assets.py', '--pdf')
+    Step 'Numbers of the text against the outputs' '.' @('paper\check_text_numbers.py')
+    Step 'Every cell of the typed tables' '.' @('paper\check_tables.py')
+    Step 'Validation claims' '.' @('paper\check_validation.py')
+    if ($HaveExp) {
+        Step 'c14 claims of the revision' 'external' @('c14_check_resolution.py')
+        if ($CandidatesV2) { Step 'c17 claims of the candidate-version-2 passages' 'external' @('c17_check_candidate_v2.py') }
+        Step 'c06 every number of the Experimental passages' 'external' @('c06_check_text.py')
+    }
+} else {
+    Say 'skipped: comparisons with the paper and the PDFs (no manuscript\main.tex; pass -Manuscript <folder>)' 'Yellow'
 }
+if ($HaveExp) { Step 'Unit tests (Experimental metrics)' 'external' @('-m', 'unittest', 'discover', '-s', 'tests') }
 Step 'Unit tests' '.' @('-m', 'unittest', 'discover', '-s', 'tests')
+if ($HaveMs) { Step 'Every figure and table of the paper: produced by this run and identical?' '.' @('scripts\check_paper_items.py') }
 Step 'Every regenerated file against the committed version' '.' @('scripts\compare_outputs.py')
-Step 'Every figure and table of the paper: produced by this run and identical?' '.' @('scripts\check_paper_items.py')
-Say 'DONE: logs\paper_items_report.md lists every figure and table of the paper with its script and status' 'Green'
+if ($HaveMs) { Say 'DONE: logs\paper_items_report.md lists every figure and table of the paper with its script and status' 'Green' }
+else { Say 'DONE: every output produced; pass -Manuscript <folder> to compare them with the paper' 'Green' }

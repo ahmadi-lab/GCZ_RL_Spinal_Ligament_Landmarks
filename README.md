@@ -1,6 +1,6 @@
 # GCZ-RL: Geometry-Calibrated Residual Learning for Spinal Ligament Landmark Localization on Vertebral Surface Meshes
 
-Code, predictions, data of the Experimental results, manuscript, and reproducibility scripts for the manuscript
+Code, predictions, data of the Experimental results, and reproducibility scripts for the manuscript
 
 > M. Ahmadi, M. Lin, Y. Tang, F. D. Vrionis. *GCZ-RL: Geometry-Calibrated Residual Learning for
 > Spinal Ligament Landmark Localization on Vertebral Surface Meshes.*
@@ -8,7 +8,7 @@ Code, predictions, data of the Experimental results, manuscript, and reproducibi
 
 | Start here | |
 |---|---|
-| Manuscript (final version, PDF and LaTeX) | [`manuscript/`](manuscript/) |
+| Manuscript | not included in this repository; `REPRODUCE_PAPER.ps1 -Manuscript <folder>` compares the outputs with a local copy |
 | Data behind the Experimental results | [`experimental_data/`](experimental_data/) |
 | Every figure and table with the script that produces it | [`docs/PAPER_MAP.md`](docs/PAPER_MAP.md) |
 | Reproduce the paper | [Reproduce the paper](#reproduce-the-paper) |
@@ -73,7 +73,7 @@ extensions/               extension experiments of the residual correction (nega
 scripts/                  fetch_data.py, fetch_spinelib.py
 docs/                     PAPER_MAP.md (every figure and table -> script), CODE_PAPER_AUDIT.md, SLD_SLICER.md, VALIDATION.md
 tests/                    unit tests of the geometric constraints and the metrics
-manuscript/               LaTeX source and PDFs of the final manuscript and the supplementary material
+manuscript/               not in the repository (ignored by git): local copy of the manuscript, used only for the comparisons
 ```
 
 ## Installation

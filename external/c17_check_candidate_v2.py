@@ -129,14 +129,21 @@ def strip_rev(src: str) -> str:
     return t
 
 
-sys.path.insert(0, str(TOOLS))
-import candidate_v2_revision as cv  # noqa: E402
-import supp_candidate_v2 as sv  # noqa: E402
-from gczrl_experimental_revision import apply_text_changes  # noqa: E402  (abstract clause changed by the Experimental-diagnosis stage)
-A_, B_, ids_ = cv.load()
-verbatim = {"methods": strip_rev(cv.methods_text(A_)).strip() in TEXT["main"] or CONDENSED_V2 in TEXT["main"], "results": strip_rev(cv.results_text(A_, B_, ids_)).strip() in TEXT["main"],
-            "abstract clause": apply_text_changes(cv.abstract_clause(B_)) in TEXT["main"], "discussion": cv.discussion_text(B_).strip() in TEXT["main"],
-            "limitation": strip_rev(cv.limitation_text()).strip() in TEXT["main"], "supplement S27": sv.section_text(A_, B_, ids_).strip() in TEXT["supp"]}
+# the generated passages come from the manuscript build scripts (GCZRL_MS_TOOLS), which are not part of the repository:
+# without them these checks are reported as skipped, never as passed
+HAVE_TOOLS = (TOOLS / "candidate_v2_revision.py").exists()
+if HAVE_TOOLS:
+    sys.path.insert(0, str(TOOLS))
+    import candidate_v2_revision as cv  # noqa: E402
+    import supp_candidate_v2 as sv  # noqa: E402
+    from gczrl_experimental_revision import apply_text_changes  # noqa: E402  (abstract clause changed by the Experimental-diagnosis stage)
+    A_, B_, ids_ = cv.load()
+    verbatim = {"methods": strip_rev(cv.methods_text(A_)).strip() in TEXT["main"] or CONDENSED_V2 in TEXT["main"], "results": strip_rev(cv.results_text(A_, B_, ids_)).strip() in TEXT["main"],
+                "abstract clause": apply_text_changes(cv.abstract_clause(B_)) in TEXT["main"], "discussion": cv.discussion_text(B_).strip() in TEXT["main"],
+                "limitation": strip_rev(cv.limitation_text()).strip() in TEXT["main"], "supplement S27": sv.section_text(A_, B_, ids_).strip() in TEXT["supp"]}
+else:
+    print("skipped: verbatim checks of the generated passages (manuscript build scripts not found in", TOOLS, "- set GCZRL_MS_TOOLS)")
+    verbatim = {}
 vis = lambda t: re.sub(r"(?<!\\)%[^\n]*", "", t)  # noqa: E731
 sent = [x for x in re.split(r"(?<=[.;])\s+", vis(TEXT["main"] + TEXT["supp"])) if re.search(r"version[- ]2", x, re.I)]
 bad_sent = [x[:160] for x in sent if re.search(r"\b(validated|approved|ground truth|confirmed)\b", x, re.I)
@@ -151,7 +158,7 @@ L = pd.DataFrame(rows)
 L.to_csv(O / "claims_ledger.csv", index=False)
 summ = {"claims": len(L), "claims_ok": int((L.status == "ok").sum()), "claims_condensed": int((L.status == "condensed").sum()),
         "failed": L[~L.status.isin(["ok", "condensed"])][["claim", "status", "printed"]].to_dict("records"),
-        "generated_text_verbatim": verbatim, "clean": clean}
+        "generated_text_verbatim": verbatim if HAVE_TOOLS else "skipped (no manuscript build scripts)", "clean": clean}
 summ["all_ok"] = bool(summ["claims_ok"] + summ["claims_condensed"] == summ["claims"] and all(verbatim.values()) and all(clean.values()))
 write_json(O / "summary.json", summ)
 print(json.dumps(summ, indent=1))

@@ -54,6 +54,10 @@ X = "external/outputs/figures_revised/"
 # figures of the validation round, the Experimental Dataset, and the extension experiments: copied when their scripts have run.
 # The Experimental Dataset inputs are not redistributed, so without them these files keep their committed version (reported below).
 GENERATED_OPTIONAL = {
+    "tables/tab_s_coverage.tex": ("external/outputs/c13_coverage/tab_s_coverage.tex", "external/c13_sld_coverage.py"),
+    "tables/tab_ext_candidate_v2.tex": ("external/outputs/c16_candidate_v2_scores/tab_ext_candidate_v2.tex", "external/c16_score_candidate_v2.py"),
+    "tables/tab_s_candidate_v2_points.tex": ("external/outputs/c16_candidate_v2_scores/tab_s_candidate_v2_points.tex",
+                                             "external/c16_score_candidate_v2.py"),
     "figs/fig_qualitative_loso_S03_L4_slicer.png": ("paper/outputs/fig6_qualitative_loso_S03_L4.png", "paper/fig6_qualitative_loso.py"),
     "figs/fig_validation_classes.pdf": ("paper/outputs/validation/figures/fig_validation_classes.pdf", "paper/validation_figures.py"),
     "figs/fig_validation_sensitivity.pdf": ("paper/outputs/validation/figures/fig_validation_sensitivity.pdf", "paper/validation_figures.py"),
@@ -78,6 +82,10 @@ for _t in ("tab_val_class_points", "tab_val_subject_class", "tab_val_sensitivity
                                               "paper/validation_tables.py" if _t != "tab_s_val_inventory" else "paper/validation_inventory.py")
 # rows of the remaining tables are written into manuscript/tables by paper/revision_tables.py
 TABLES_BY_REVISION_TABLES = "paper/revision_tables.py"
+# figures that both main.tex (figs/) and supplementary.tex (supplementary_figs/) include: the same output goes to both folders
+for _name in ("fig1_pipeline.pdf", "fig4_residual_correction.pdf", "fig_search_regions.pdf", "fig_margins_ALL_PLL.pdf",
+              "figS3_residual_vectors.png"):
+    GENERATED[f"figs/{_name}"] = GENERATED[f"supplementary_figs/{_name}"]
 STATIC = {  # drawn figures of the original manuscript (no data are plotted in them)
     "fig_gcz_pipeline_benchmark_style4.png": "Fig. 1, workflow schematic",
     "fig_preprocessing_montage.png": "Fig. 2, preprocessing illustration",
@@ -130,7 +138,11 @@ def main():
 
 def compile_pdfs():
     build = MS / "_build"
+    switch = "\n\\highlightfalse\n" in (MS / "main.tex").read_text(encoding="utf-8")   # revision-highlight switch, if any
     for name, highlight in (("main", False), ("main_highlighted", True)):
+        if highlight and not switch:
+            print("main.tex has no \\highlightfalse switch: no highlighted version compiled")
+            continue
         d = build / name
         if d.exists():
             shutil.rmtree(d)
@@ -147,14 +159,24 @@ def compile_pdfs():
         if not highlight:
             latex(d, "supplementary.tex")
             shutil.copy2(d / "supplementary.pdf", MS / "supplementary.pdf")
-    print("compiled manuscript/main.pdf, main_highlighted.pdf, supplementary.pdf")
+    print("compiled manuscript/main.pdf" + (", main_highlighted.pdf" if switch else "") + ", supplementary.pdf")
 
 
 def latex(d, tex):
-    r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", tex], cwd=d,
-                       capture_output=True, text=True)
+    if shutil.which("perl"):
+        r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", tex], cwd=d,
+                           capture_output=True, text=True)
+    else:
+        # latexmk is a Perl script (MiKTeX cannot run it without Perl): the same sequence without it
+        stem, opts = tex[:-4], ["-interaction=nonstopmode", "-halt-on-error"]
+        for cmd in (["pdflatex", *opts, tex], ["bibtex", stem], ["pdflatex", *opts, tex], ["pdflatex", *opts, tex]):
+            if cmd[0] == "bibtex" and "\\bibdata" not in (Path(d) / f"{stem}.aux").read_text(encoding="utf-8", errors="replace"):
+                continue                                        # no bibliography in this document
+            r = subprocess.run(cmd, cwd=d, capture_output=True, text=True)
+            if r.returncode != 0:
+                break
     if r.returncode != 0:
-        print(r.stdout[-3000:])
+        print(r.stdout[-3000:] + r.stderr[-1500:])
         sys.exit(f"LaTeX failed for {tex}")
     log = (d / tex.replace(".tex", ".log")).read_text(encoding="utf-8", errors="replace")
     undefined = len(re.findall(r"undefined", log, re.IGNORECASE))

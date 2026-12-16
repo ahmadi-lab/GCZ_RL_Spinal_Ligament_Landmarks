@@ -123,11 +123,16 @@ def main():
     pv = C.groupby(["method", "level", "ligament"]).agg(mae_mm=("mae_mm", "mean"), n_pred=("n_pred", "mean"), n_ref=("n_ref", "first"),
                                                          missing=("missing_prediction", "all")).reset_index()
     pv.to_csv(O / "per_vertebra_class.csv", index=False)
-    # exploratory: candidate version 2 (identical predictions)
-    v2 = pd.read_csv(OUT / "c15_candidate_v2" / "reference_candidate_v2.csv")
-    C2, D2 = c2.case_table(P, c2.gt_of(v2), "v2_exploratory")
-    S2 = c2.summary_rows(C2, D2, CLASSES)
-    S2.to_csv(O / "summary_v2_exploratory.csv", index=False)
+    # exploratory: candidate version 2 (identical predictions); c15 needs c02, which needs this script,
+    # so the first pass runs without it and REPRODUCE_PAPER.ps1 runs this script again after c15
+    V2 = OUT / "c15_candidate_v2" / "reference_candidate_v2.csv"
+    if V2.exists():
+        v2 = pd.read_csv(V2)
+        C2, D2 = c2.case_table(P, c2.gt_of(v2), "v2_exploratory")
+        S2 = c2.summary_rows(C2, D2, CLASSES)
+        S2.to_csv(O / "summary_v2_exploratory.csv", index=False)
+    else:
+        print("candidate version 2 table not there yet (c15): exploratory summary skipped in this pass")
     rec = {"reference_v1_sha256": sha256(OUT / "b01_revised" / "reference_revised.csv"), "reference_files_modified": False,
            "gcz_gczrl_predictions": "a06_predict/predictions.csv (frozen; unchanged)",
            "sld_variant_points": {f"{e}/{v}": int(len(sld_predictions(e, v))) for e in ENVS for v in VARIANTS},

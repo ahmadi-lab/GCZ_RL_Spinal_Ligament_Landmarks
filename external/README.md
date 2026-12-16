@@ -51,7 +51,7 @@ python c00_spinelib_local.py <SpineToolkit copy> <repository root>   # SpineLib 
 python c01_sld_predict.py --verify Verse561   # SLD reproduces the stored SLD output of the primary evaluation (28/28 sets)
 python c01_sld_predict.py --experimental      # SLD on the five vertebrae as released (output: ALL and PLL; see the run record)
 python c01b_sld_diagnose.py                   # logging-only diagnosis of where SLD stops on these meshes
-python c07_sld_steps.py          # the released SLD routines one at a time (output: ALL, PLL, SSL, ITL; S02 reproduced exactly)
+python c07_sld_steps.py --verify Verse561 --experimental  # the released SLD routines one at a time (output: ALL, PLL, SSL, ITL; S02 reproduced exactly)
 python c02_score_all.py          # GCZ, GCZ + projection, GCZ-RL, SLD (c07) with code/ligament/metrics.py (conventions of Table 5)
 python c03_label_audit.py        # side labels, normalized position, distance to the articulating vertebra (CL), dependence
 python c03b_joint_gap.py         # facet joint gaps of both datasets
@@ -102,7 +102,7 @@ Rebuilding the PDFs: run `latexmk -pdf main.tex`, then `latexmk -pdf supplementa
 
 ```bash
 python c18_sld_diagnose.py            # instrumented diagnosis: regions, ISL and CL steps (Experimental, both mesh readings; Verse581)
-python c20_sld_standalone_variants.py # the three variants outside Slicer (VMTK substitute), for comparison
+python c20_sld_standalone_variants.py --experimental --verse Verse005 Verse561 Verse581 # the three variants outside Slicer (VMTK substitute), for comparison
 python c21_score_sld_full.py          # every SLD variant in both environments, with GCZ and GCZ-RL, against the frozen candidates
 python c22_sld_expert_annotated_check.py  # 3D Slicer vs earlier SLD on the 14 vertebrae of the primary evaluation
 python c23_sld_orientation.py         # orientation diagnosis of SLD for all 19 lumbar vertebrae (no annotation read)

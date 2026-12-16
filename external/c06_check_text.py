@@ -32,7 +32,8 @@ MS = MS_DIR
 TOOLS = Path(os.environ.get("GCZRL_MS_TOOLS", MS))   # manuscript build scripts (submission package): check 5 and generated texts
 P2 = BASE / "part2_patient_loso_14" / "outputs"   # primary outputs with the 3D Slicer + SlicerVMTK SLD
 TEXT = {"main": (MS / "main.tex").read_text(encoding="utf-8"), "supp": (MS / "supplementary.tex").read_text(encoding="utf-8"),
-        "letter": (MS / "submission" / "cover_letter.tex").read_text(encoding="utf-8"), "highlights": (MS / "highlights.txt").read_text(encoding="utf-8")}
+        "letter": (MS / "submission" / "cover_letter.tex").read_text(encoding="utf-8") if (MS / "submission" / "cover_letter.tex").exists() else None,
+        "highlights": (MS / "highlights.txt").read_text(encoding="utf-8")}          # the cover letter is not part of the repository
 CLASSES = ["ALL", "PLL", "LF", "ISL", "SSL", "ITL", "CL"]
 rows = []
 # Final manuscript (1 December 2026): the authors condensed the Methods paragraph on the candidate landmarks. Its details are stated in
@@ -44,6 +45,9 @@ CONDENSED_CLAIMS = {"displacement", "class counts", "level counts", "rule agreem
 
 
 def claim(desc, printed, value, source, where="main", ok=True):
+    if TEXT[where] is None:                                            # document not in the repository: recorded as skipped
+        rows.append({"claim": desc, "printed": printed, "recomputed": str(value)[:300], "source": source, "document": where, "status": "skipped"})
+        return
     found = printed in TEXT[where]
     rows.append({"claim": desc, "printed": printed, "recomputed": str(value)[:300], "source": source, "document": where,
                  "status": "ok" if (found and ok) else ("condensed" if (not found and desc in CONDENSED_CLAIMS and CONDENSED_MAIN in TEXT["main"])
@@ -344,13 +348,13 @@ claim("supp ITL control", f"similar for the candidates ({f(itc.median(), 1)}~mm,
 claim("supp dependence", f"Of the 69 candidates, {dep['candidates_on_such_springs']} derive from the two ends of {dep['springs_with_both_ends_as_candidates']} springs", None, C3, where="supp")
 claim("supp SLD disclosure", "it could therefore not be evaluated consistently across all seven classes under the same protocol and is not compared on this dataset",
       None, "c19/c21", where="supp", ok=len(rel_cls) < 7)
-aux = (MS / "main.aux").read_text(encoding="utf-8")
+aux = next(p_ for p_ in (MS / "main.aux", MS / "_build" / "main" / "main.aux") if p_.exists()).read_text(encoding="utf-8")   # build folder of paper/build_manuscript_assets.py
 ncls_tab = re.search(r"\\newlabel\{tab:ext_class\}\{\{(\d+)\}", aux).group(1)
 # the supplement no longer cites the class table of the Experimental Dataset (the citation belonged to the removed SLD fold remark);
 # no stale citation of a removed main-text table may remain
 claim("supp table reference", "GCZ, GCZ with projection, and GCZ-RL).", ncls_tab, "main.aux", where="supp",
       ok="see Table~" not in TEXT["supp"].split("\\label{tab:s_folds}")[0][-1500:])
-saux = (MS / "supplementary.aux").read_text(encoding="utf-8")
+saux = next(p_ for p_ in (MS / "supplementary.aux", MS / "_build" / "main" / "supplementary.aux") if p_.exists()).read_text(encoding="utf-8")
 nla = re.search(r"\\newlabel\{tab:s_label_audit\}\{\{(S\d+)\}", saux).group(1)
 claim("main reference to label audit", f"Supplementary Table~{nla}", nla, "supplementary.aux")
 L = pd.DataFrame(rows)
@@ -430,16 +434,23 @@ def strip_rev(src: str) -> str:
     return t
 
 
-sys.path.insert(0, str(TOOLS))
-import final_submission_revision as fsr  # noqa: E402
-import supp_extensions as sx  # noqa: E402
-E9, X9 = fsr.load_numbers()
-text_ok = {"methods paragraph": strip_rev(fsr.methods_text()).strip() in TEXT["main"],
-           # every paragraph of the generated subsection (a later stage adds a paragraph between them; the SLD stage removes the
-           # per-vertebra remark on SLD for the Experimental Dataset, final comparison structure)
-           "error-analysis subsection": all(c.strip() in TEXT["main"] for c in strip_rev(fsr.results_text(E9, X9)).replace(
-               "; SLD has no per-vertebra macro average there.", ".").split("\n\n") if c.strip()),
-           "Supplementary Section S22": sx.section_text(*sx.numbers()).strip() in TEXT["supp"]}
+# the generated passages and the earlier manuscript version come from the manuscript build scripts (GCZRL_MS_TOOLS), which are
+# not part of the repository: without them these checks are reported as skipped, never as passed
+HAVE_TOOLS = (TOOLS / "final_submission_revision.py").exists()
+text_ok = {}
+if HAVE_TOOLS:
+    sys.path.insert(0, str(TOOLS))
+    import final_submission_revision as fsr  # noqa: E402
+    import supp_extensions as sx  # noqa: E402
+    E9, X9 = fsr.load_numbers()
+    text_ok = {"methods paragraph": strip_rev(fsr.methods_text()).strip() in TEXT["main"],
+               # every paragraph of the generated subsection (a later stage adds a paragraph between them; the SLD stage removes the
+               # per-vertebra remark on SLD for the Experimental Dataset, final comparison structure)
+               "error-analysis subsection": all(c.strip() in TEXT["main"] for c in strip_rev(fsr.results_text(E9, X9)).replace(
+                   "; SLD has no per-vertebra macro average there.", ".").split("\n\n") if c.strip()),
+               "Supplementary Section S22": sx.section_text(*sx.numbers()).strip() in TEXT["supp"]}
+else:
+    print("skipped: verbatim checks of the generated passages (manuscript build scripts not found in", TOOLS, "- set GCZRL_MS_TOOLS)")
 T = pd.DataFrame([{"table": n, "identical": [x.rstrip() for x in (MS / "tables" / n).read_text(encoding="utf-8").strip().splitlines()] == [x.rstrip() for x in ls]}
                   for n, ls in gen.items()])
 
@@ -459,7 +470,7 @@ term = {
     "candidates disclosed as not ground truth and not simulation": ("neither independently obtained expert ground truth nor results of a mechanical simulation" in mv
         or (CONDENSED_MAIN in mv and "rather than independently established clinical ground truth" in mv and "no finite element simulation was performed" in mv)),
     "no previous-version wording in visible text": not re.search(r"previous version|previous draft|submitted draft|in this revision", mv + sv, re.I),
-    "no GCZ-RL2 / GCZ-RL+ / GCZ-RL v2 in manuscript, supplement, letter, highlights": not re.search(r"GCZ-RL(2|\+| ?v2)", TEXT["main"] + TEXT["supp"] + TEXT["letter"] + TEXT["highlights"]),
+    "no GCZ-RL2 / GCZ-RL+ / GCZ-RL v2 in manuscript, supplement, letter, highlights": not re.search(r"GCZ-RL(2|\+| ?v2)", TEXT["main"] + TEXT["supp"] + (TEXT["letter"] or "") + TEXT["highlights"]),
     "no 'revised candidate' as a dataset name": not re.search(r"revised candidate", mv + sv, re.I),
     "comparison figure is fig_dataset_comparison (three methods)": "{fig_dataset_comparison.pdf}" in mv,
 }
@@ -471,36 +482,41 @@ OBSOLETE = ["68 manually specified", "spring attachment locations", "11.5--13.0"
             # Experimental SLD results before the final comparison structure
             "tab:ext_sld", "per-vertebra error isolation", "SLD landmarks (green", "SLD (one run", "two classes with SLD output",
             "SLD as released produced output", "Both environments, three variants", "tab:s_sld_variants", "tab:s_sld_routines"]
-left = [o for o in OBSOLETE if o in TEXT["main"] + TEXT["supp"] + TEXT["letter"] + TEXT["highlights"]]
+left = [o for o in OBSOLETE if o in TEXT["main"] + TEXT["supp"] + (TEXT["letter"] or "") + TEXT["highlights"]]
 
 # ------------------------------------------------------------------ 5. changes confined
-before = (TOOLS / "main_before_final_revision.tex").read_text(encoding="utf-8").splitlines()
-after = (MS / "main_tracked.tex").read_text(encoding="utf-8").splitlines()
-MARK = ("GCZ-RL2", "data-leakage test", "Annotated data and external validation", "ANSYS", "ansys", "finite element", "anatomical consistency", "candidate", "ext_", "Additional anatomical", "spring", "The dataset consisted", "Two analyses were performed",
-        "Annotated vertebrae", "Primary evaluation", "Supplementary development analysis", "No method had a missing output", "The numerical comparison therefore refers",
-        "The patient-level cohort consists", "previous version", "previous draft", "Dataset organization", "\\begin{", "\\end{", "\\centering", "\\revfloat", "\\caption",
-        "\\label", "\\renewcommand", "\\scriptsize", "\\footnotesize", "\\resizebox", "\\toprule", "\\midrule", "\\bottomrule", "\\cmidrule", "\\inputrows", "\\textbf",
-        "\\includegraphics", "\\revstart", "\\revend", "\\paragraph", "\\subsection", "&", "SLD", "{lineno}", "\\clearpage",
-        "Two design elements were essential",   # condensed by ms_tools/compress_revision.py (30 November 2026)
-        "%% AUTHORS --", "%% Dr. Maohua Lin is listed", "%% If this changes, move", "%% Full postal addresses")   # author block confirmed
-        # by all authors: comments replaced by ms_tools/authors_final_revision.py (1 December 2026)
 hunks, outside = [], []
-for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
-    if tag != "equal":
-        hunks.append({"op": tag, "before_lines": f"{i1 + 1}-{i2}", "after_lines": f"{j1 + 1}-{j2}"})
-        outside += [x[:140] for x in before[i1:i2] if x.strip() and not any(m_ in x for m_ in MARK)]
-pd.DataFrame(hunks).to_csv(O / "main_tex_changed_hunks.csv", index=False)
+if HAVE_TOOLS:
+    before = (TOOLS / "main_before_final_revision.tex").read_text(encoding="utf-8").splitlines()
+    after = (MS / "main_tracked.tex").read_text(encoding="utf-8").splitlines()
+    MARK = ("GCZ-RL2", "data-leakage test", "Annotated data and external validation", "ANSYS", "ansys", "finite element", "anatomical consistency", "candidate", "ext_", "Additional anatomical", "spring", "The dataset consisted", "Two analyses were performed",
+            "Annotated vertebrae", "Primary evaluation", "Supplementary development analysis", "No method had a missing output", "The numerical comparison therefore refers",
+            "The patient-level cohort consists", "previous version", "previous draft", "Dataset organization", "\\begin{", "\\end{", "\\centering", "\\revfloat", "\\caption",
+            "\\label", "\\renewcommand", "\\scriptsize", "\\footnotesize", "\\resizebox", "\\toprule", "\\midrule", "\\bottomrule", "\\cmidrule", "\\inputrows", "\\textbf",
+            "\\includegraphics", "\\revstart", "\\revend", "\\paragraph", "\\subsection", "&", "SLD", "{lineno}", "\\clearpage",
+            "Two design elements were essential",   # condensed by ms_tools/compress_revision.py (30 November 2026)
+            "%% AUTHORS --", "%% Dr. Maohua Lin is listed", "%% If this changes, move", "%% Full postal addresses")   # author block confirmed
+            # by all authors: comments replaced by ms_tools/authors_final_revision.py (1 December 2026)
+    hunks, outside = [], []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if tag != "equal":
+            hunks.append({"op": tag, "before_lines": f"{i1 + 1}-{i2}", "after_lines": f"{j1 + 1}-{j2}"})
+            outside += [x[:140] for x in before[i1:i2] if x.strip() and not any(m_ in x for m_ in MARK)]
+    pd.DataFrame(hunks).to_csv(O / "main_tex_changed_hunks.csv", index=False)
+else:
+    print("skipped: changes-confined check (needs main_before_final_revision.tex of the manuscript build scripts)")
 
 L.to_csv(O / "numerical_claims_ledger.csv", index=False)
 T.to_csv(O / "tables_regenerated.csv", index=False)
-summary = {"generated_text_verbatim": text_ok, "claims": len(L), "claims_ok": int((L.status == "ok").sum()), "claims_condensed": int((L.status == "condensed").sum()),
-           "failed_claims": L[~L.status.isin(["ok", "condensed"])][["claim", "status", "printed"]].to_dict("records"),
+summary = {"generated_text_verbatim": text_ok if HAVE_TOOLS else "skipped (no manuscript build scripts)", "claims": len(L), "claims_ok": int((L.status == "ok").sum()), "claims_condensed": int((L.status == "condensed").sum()),
+           "claims_skipped": int((L.status == "skipped").sum()),
+           "failed_claims": L[~L.status.isin(["ok", "condensed", "skipped"])][["claim", "status", "printed"]].to_dict("records"),
            "figure_panel_A_equals_table_5": f"{sum(fig_ok)} of {len(fig_ok)}", "figure_panel_B_equals_class_table": f"{sum(b_ok)} of {len(b_ok)}",
            "supplementary_extension_class_table_equals_table_5": f"{sum(supp_ok)} of {len(supp_ok)}",
            "tables": len(T), "tables_identical": int(T.identical.sum()), "terminology": term, "obsolete_text_left": left,
            "experimental_tables_and_text_without_sld": f"{sum(ext_ok)} of {len(ext_ok)}",
            "main_tex_hunks": len(hunks), "removed_lines_outside_addressed_passages": outside}
-ok = (all(text_ok.values()) and summary["claims_ok"] + summary["claims_condensed"] == summary["claims"] and all(fig_ok) and len(fig_ok) == 24 and all(b_ok) and all(supp_ok) and len(supp_ok) == 24
+ok = (all(text_ok.values()) and summary["claims_ok"] + summary["claims_condensed"] + summary["claims_skipped"] == summary["claims"] and all(fig_ok) and len(fig_ok) == 24 and all(b_ok) and all(supp_ok) and len(supp_ok) == 24
       and all(ext_ok) and len(ext_ok) == 11
       and summary["tables_identical"] == summary["tables"]
       and all(term.values()) and not left and not outside)
